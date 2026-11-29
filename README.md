@@ -18,6 +18,7 @@
     <img src="https://img.shields.io/badge/pdf--lib-1.17-1F2937?style=for-the-badge&logo=adobeacrobatreader&logoColor=ffffff" alt="pdf-lib 1.17" />
     <img src="https://img.shields.io/badge/JSZip-3.10-D97706?style=for-the-badge&logo=files&logoColor=ffffff" alt="JSZip 3.10" />
     <img src="https://img.shields.io/badge/Vitest-3-6E9F18?style=for-the-badge&logo=vitest&logoColor=ffffff" alt="Vitest 3" />
+    <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-2563EB?style=for-the-badge" alt="MIT License" /></a>
   </p>
 </div>
 
@@ -67,3 +68,7 @@ FileKit builds into a pure static site (`dist/`) with `public/_redirects` and `p
 
 - **Cloudflare Pages / Netlify:** Build command `npm run build`, output directory `dist` (set `NODE_VERSION=22` on Cloudflare Pages).
 - **Vercel:** Import using the Vite preset (`npm run build`, output `dist`).
+
+## License
+
+Released under the [MIT License](./LICENSE).
