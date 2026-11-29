@@ -64,10 +64,10 @@ npm run dev
 
 ## Deployment
 
-FileKit builds into a pure static site (`dist/`) with `public/_redirects` and `public/_headers` included:
+FileKit builds into a pure static site (`dist/`). `wrangler.jsonc` configures Cloudflare static assets with SPA fallback, and `public/_headers` sets JavaScript content types.
 
-- **Cloudflare Pages / Netlify:** Build command `npm run build`, output directory `dist` (set `NODE_VERSION=22` on Cloudflare Pages).
-- **Vercel:** Import using the Vite preset (`npm run build`, output `dist`).
+- **Cloudflare (Workers Builds):** Build command `npm run build`, deploy command `npx wrangler deploy`, variable `NODE_VERSION=22`.
+- **Netlify / Vercel:** Build command `npm run build`, output directory `dist`, with an SPA rewrite of all routes to `/index.html`.
 
 ## License
 
