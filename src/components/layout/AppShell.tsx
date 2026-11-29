@@ -30,6 +30,9 @@ export function AppShell({ theme, onToggleTheme, children }: AppShellProps) {
   useEffect(() => {
     setMenuOpen(false);
     setDrawerOpen(false);
+    if (typeof window.scrollTo === 'function') {
+      window.scrollTo(0, 0);
+    }
   }, [location.pathname]);
 
   useEffect(() => {

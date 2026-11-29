@@ -42,6 +42,7 @@ export function Dropzone({
 
   const handleDrop = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
+    e.stopPropagation();
     setDragging(false);
     if (e.dataTransfer.files?.length) {
       onFiles(e.dataTransfer.files);

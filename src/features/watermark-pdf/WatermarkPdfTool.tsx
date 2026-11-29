@@ -88,6 +88,7 @@ export function WatermarkPdfTool() {
   }, []);
 
   useEffect(() => {
+    const canvas = previewCanvasRef.current;
     const updateWidth = () => {
       if (previewCanvasRef.current) {
         const w = previewCanvasRef.current.getBoundingClientRect().width;
@@ -95,8 +96,16 @@ export function WatermarkPdfTool() {
       }
     };
     window.addEventListener('resize', updateWidth);
-    return () => window.removeEventListener('resize', updateWidth);
-  }, []);
+    let observer: ResizeObserver | null = null;
+    if (canvas && typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(updateWidth);
+      observer.observe(canvas);
+    }
+    return () => {
+      window.removeEventListener('resize', updateWidth);
+      observer?.disconnect();
+    };
+  }, [file]);
 
   const handleLoadFile = useCallback(
     async (incoming: FileList | File[]) => {

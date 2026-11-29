@@ -4,6 +4,9 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  worker: {
+    format: 'es',
+  },
   build: {
     target: 'es2022',
     sourcemap: false,
@@ -12,7 +15,7 @@ export default defineConfig({
         manualChunks: {
           'vendor-react': ['react', 'react-dom', 'react-router-dom'],
           'vendor-pdf-lib': ['pdf-lib'],
-          'vendor-pdfjs': ['pdfjs-dist'],
+          'vendor-pdfjs': ['pdfjs-dist/legacy/build/pdf.mjs'],
           'vendor-zip': ['jszip'],
         },
       },

@@ -40,6 +40,10 @@ if (typeof window !== 'undefined' && (!window.localStorage || typeof window.loca
   });
 }
 
+if (typeof window !== 'undefined') {
+  window.scrollTo = () => {};
+}
+
 if (typeof HTMLCanvasElement !== 'undefined') {
   HTMLCanvasElement.prototype.toDataURL = function (type?: string) {
     return `data:${type || 'image/png'};base64,`;

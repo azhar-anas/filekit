@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
+import { useLocation } from 'react-router-dom';
 import type { ToolMeta } from '../../types/tools';
 import { Dropzone } from '../ui/Dropzone';
 import { ToolIcon, UploadIcon } from '../icons/ToolIcons';
@@ -35,9 +36,16 @@ export function ToolWorkspace({
   inspectorBody,
   inspectorFooter,
 }: ToolWorkspaceProps) {
+  const location = useLocation();
+  const isActive = location.pathname === tool.path;
   const [globalDrag, setGlobalDrag] = useState(false);
 
   useEffect(() => {
+    if (!isActive) {
+      setGlobalDrag(false);
+      return;
+    }
+
     let depth = 0;
 
     const onDragEnter = (e: DragEvent) => {
@@ -76,7 +84,7 @@ export function ToolWorkspace({
       window.removeEventListener('dragleave', onDragLeave);
       window.removeEventListener('drop', onDrop);
     };
-  }, [onFilesAdded]);
+  }, [isActive, onFilesAdded]);
 
   const isPdf = tool.category === 'pdf';
 
