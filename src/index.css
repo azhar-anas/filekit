@@ -1,0 +1,128 @@
+@import "@fontsource/plus-jakarta-sans/600.css";
+@import "@fontsource/plus-jakarta-sans/700.css";
+@import "@fontsource/plus-jakarta-sans/800.css";
+@import "@fontsource/dm-sans/400.css";
+@import "@fontsource/dm-sans/500.css";
+@import "@fontsource/dm-sans/600.css";
+@import "@fontsource/dm-sans/700.css";
+@import "tailwindcss";
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --bg-canvas: #f6f7f9;
+  --bg-surface: #ffffff;
+  --bg-subtle: #eef1f5;
+  --ink-primary: #111827;
+  --ink-secondary: #4b5563;
+  --border-hairline: #e2e6ec;
+  --border-control: #737b8b;
+  --accent: #c81e1e;
+  --accent-hover: #a91717;
+  --accent-text: #c81e1e;
+  --accent-soft: #fef2f2;
+  --accent-soft-text: #b91c1c;
+  --photo-accent: #1d4ed8;
+  --photo-text: #1d4ed8;
+  --photo-soft: #eff6ff;
+  --photo-soft-text: #1e40af;
+  --success: #047857;
+  --success-bg: #ecfdf5;
+  --success-border: #a7f3d0;
+  --warning: #92400e;
+  --warning-bg: #fffbeb;
+  --warning-border: #fde68a;
+  --danger: #b91c1c;
+  --danger-bg: #fef2f2;
+  --danger-border: #fecaca;
+  --focus-ring: #c81e1e;
+  --checker-a: #e2e6ec;
+  --checker-b: #f8fafc;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-canvas: #0f1115;
+  --bg-surface: #171a21;
+  --bg-subtle: #202530;
+  --ink-primary: #f3f4f6;
+  --ink-secondary: #a1a8b3;
+  --border-hairline: #262b36;
+  --border-control: #6b7280;
+  --accent: #c81e1e;
+  --accent-hover: #a91717;
+  --accent-text: #f87171;
+  --accent-soft: #2d1619;
+  --accent-soft-text: #fca5a5;
+  --photo-accent: #2563eb;
+  --photo-text: #60a5fa;
+  --photo-soft: #17253b;
+  --photo-soft-text: #93c5fd;
+  --success: #34d399;
+  --success-bg: #102a22;
+  --success-border: #1d4d3e;
+  --warning: #fcd34d;
+  --warning-bg: #2b2112;
+  --warning-border: #5a421c;
+  --danger: #fca5a5;
+  --danger-bg: #2d1619;
+  --danger-border: #6b262c;
+  --focus-ring: #f87171;
+  --checker-a: #262b36;
+  --checker-b: #171a21;
+}
+
+@layer base {
+  html {
+    font-family: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: "Plus Jakarta Sans", "DM Sans", system-ui, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    overflow-x: clip;
+  }
+
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.bg-checkerboard {
+  background-image:
+    linear-gradient(45deg, var(--checker-a) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--checker-a) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--checker-a) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--checker-a) 75%);
+  background-size: 14px 14px;
+  background-position: 0 0, 0 7px, 7px -7px, -7px 0;
+  background-color: var(--checker-b);
+}
+
+input[type="range"].fk-range {
+  accent-color: var(--accent);
+}
+
+.drag-card-over {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent);
+}

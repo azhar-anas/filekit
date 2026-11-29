@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.vite/
+.superpowers/
+*.log
+.DS_Store
+Thumbs.db
+
+# Local-only deployment configs, design notes, and legacy single-HTML drafts
+deploy/
+docs/
+DESIGN.md
+index-old.html
+index-new-unfinished.html
+my conversation with Gemini web.pdf
