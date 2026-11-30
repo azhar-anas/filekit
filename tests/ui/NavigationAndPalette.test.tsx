@@ -25,9 +25,12 @@ describe('Mega-menus, Ctrl+K Command Palette, and HomePage layout', () => {
     expect(screen.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/in/azhar-anas');
     expect(screen.getByRole('link', { name: 'Instagram' })).toHaveAttribute('href', 'https://www.instagram.com/azharns_');
 
-    // Open PDF Studio mega-menu
-    await user.click(screen.getByRole('button', { name: 'PDF Studio' }));
-    const pdfMenu = screen.getByRole('region', { name: 'PDF Studio tools' });
+    // Open PDF Studio mega-menu via hover (and verify clicking trigger does not close it)
+    const pdfBtn = screen.getByRole('button', { name: 'PDF Studio' });
+    await user.hover(pdfBtn);
+    const pdfMenu = await screen.findByRole('region', { name: 'PDF Studio tools' });
+    await user.click(pdfBtn);
+    expect(screen.getByRole('region', { name: 'PDF Studio tools' })).toBeInTheDocument();
     expect(within(pdfMenu).getByText('ORGANIZE & OPTIMIZE')).toBeInTheDocument();
     expect(within(pdfMenu).getByText('EDIT & CONVERT')).toBeInTheDocument();
     expect(within(pdfMenu).getByText('SECURITY & PRIVACY')).toBeInTheDocument();
@@ -35,9 +38,9 @@ describe('Mega-menus, Ctrl+K Command Palette, and HomePage layout', () => {
     expect(within(pdfMenu).queryByText(/never leave your device/i)).not.toBeInTheDocument();
     expect(within(pdfMenu).queryByText(/100% local/i)).not.toBeInTheDocument();
 
-    // Open Photo Studio mega-menu
-    await user.click(screen.getByRole('button', { name: 'Photo Studio' }));
-    const photoMenu = screen.getByRole('region', { name: 'Photo Studio tools' });
+    // Open Photo Studio mega-menu via hover
+    await user.hover(screen.getByRole('button', { name: 'Photo Studio' }));
+    const photoMenu = await screen.findByRole('region', { name: 'Photo Studio tools' });
     expect(within(photoMenu).getByText('OPTIMIZE & CONVERT')).toBeInTheDocument();
     expect(within(photoMenu).getByText('EDIT & CREATE')).toBeInTheDocument();
     expect(within(photoMenu).getByText('SECURITY & PRIVACY')).toBeInTheDocument();

@@ -235,11 +235,12 @@ export function AppShell({ theme, onToggleTheme, children }: AppShellProps) {
                 aria-haspopup="true"
                 onMouseEnter={() => scheduleOpen('pdf')}
                 onMouseLeave={scheduleClose}
-                onClick={() => {
+                onFocus={() => {
                   clearTimers();
-                  setOpenStudio((cur) => (cur === 'pdf' ? null : 'pdf'));
+                  setOpenStudio('pdf');
                 }}
-                className={`min-h-[40px] px-2.5 xl:px-3 py-2 rounded-lg text-sm font-semibold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
+                onClick={(e) => e.preventDefault()}
+                className={`min-h-[40px] px-2.5 xl:px-3 py-2 rounded-lg text-sm font-semibold inline-flex items-center gap-1.5 whitespace-nowrap cursor-default select-none transition-colors ${
                   openStudio === 'pdf' || isPdfStudioActive
                     ? 'bg-[var(--accent-soft)] text-[var(--accent-soft-text)]'
                     : 'text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]'
@@ -259,11 +260,12 @@ export function AppShell({ theme, onToggleTheme, children }: AppShellProps) {
                 aria-haspopup="true"
                 onMouseEnter={() => scheduleOpen('photo')}
                 onMouseLeave={scheduleClose}
-                onClick={() => {
+                onFocus={() => {
                   clearTimers();
-                  setOpenStudio((cur) => (cur === 'photo' ? null : 'photo'));
+                  setOpenStudio('photo');
                 }}
-                className={`min-h-[40px] px-2.5 xl:px-3 py-2 rounded-lg text-sm font-semibold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
+                onClick={(e) => e.preventDefault()}
+                className={`min-h-[40px] px-2.5 xl:px-3 py-2 rounded-lg text-sm font-semibold inline-flex items-center gap-1.5 whitespace-nowrap cursor-default select-none transition-colors ${
                   openStudio === 'photo' || isPhotoStudioActive
                     ? 'bg-[var(--photo-soft)] text-[var(--photo-soft-text)]'
                     : 'text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]'
@@ -313,33 +315,37 @@ export function AppShell({ theme, onToggleTheme, children }: AppShellProps) {
 
           {openStudio && (
             <div
-              role="region"
-              aria-label={openStudio === 'pdf' ? 'PDF Studio tools' : 'Photo Studio tools'}
               onMouseEnter={clearTimers}
               onMouseLeave={scheduleClose}
-              className="hidden lg:grid grid-cols-3 gap-5 absolute left-1/2 -translate-x-1/2 top-full mt-1.5 w-[min(900px,calc(100vw-2rem))] rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-xl p-5 z-50"
+              className="hidden lg:block absolute left-1/2 -translate-x-1/2 top-full pt-1.5 w-[min(900px,calc(100vw-2rem))] z-50"
             >
-              {openStudio === 'pdf'
-                ? PDF_STUDIO_COLUMNS.map((col) => (
-                    <MegaMenuColumn
-                      key={col.id}
-                      title={col.title}
-                      studio="pdf"
-                      activeToolId={activeTool?.id ?? null}
-                      tools={getToolsByStudioColumn('pdf', col.id)}
-                      onSelect={() => setOpenStudio(null)}
-                    />
-                  ))
-                : PHOTO_STUDIO_COLUMNS.map((col) => (
-                    <MegaMenuColumn
-                      key={col.id}
-                      title={col.title}
-                      studio="photo"
-                      activeToolId={activeTool?.id ?? null}
-                      tools={getToolsByStudioColumn('photo', col.id)}
-                      onSelect={() => setOpenStudio(null)}
-                    />
-                  ))}
+              <div
+                role="region"
+                aria-label={openStudio === 'pdf' ? 'PDF Studio tools' : 'Photo Studio tools'}
+                className="grid grid-cols-3 gap-5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-xl p-5"
+              >
+                {openStudio === 'pdf'
+                  ? PDF_STUDIO_COLUMNS.map((col) => (
+                      <MegaMenuColumn
+                        key={col.id}
+                        title={col.title}
+                        studio="pdf"
+                        activeToolId={activeTool?.id ?? null}
+                        tools={getToolsByStudioColumn('pdf', col.id)}
+                        onSelect={() => setOpenStudio(null)}
+                      />
+                    ))
+                  : PHOTO_STUDIO_COLUMNS.map((col) => (
+                      <MegaMenuColumn
+                        key={col.id}
+                        title={col.title}
+                        studio="photo"
+                        activeToolId={activeTool?.id ?? null}
+                        tools={getToolsByStudioColumn('photo', col.id)}
+                        onSelect={() => setOpenStudio(null)}
+                      />
+                    ))}
+              </div>
             </div>
           )}
         </div>

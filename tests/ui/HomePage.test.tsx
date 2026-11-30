@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
@@ -52,7 +52,7 @@ describe('HomePage and AppShell', () => {
     expect(screen.getByRole('heading', { name: 'Merge PDF' })).toBeInTheDocument();
   });
 
-  it('opens and closes PDF Studio and Photo Studio desktop mega-menus cleanly via click and Escape', async () => {
+  it('opens PDF Studio and Photo Studio mega-menus on hover, ignores trigger clicks, and closes on mouse leave', async () => {
     const user = userEvent.setup();
     render(
       <MemoryRouter>
@@ -63,16 +63,26 @@ describe('HomePage and AppShell', () => {
     );
 
     const pdfTrigger = screen.getByRole('button', { name: 'PDF Studio' });
-    await user.click(pdfTrigger);
+    await user.hover(pdfTrigger);
+    expect(await screen.findByRole('region', { name: 'PDF Studio tools' })).toBeInTheDocument();
     expect(pdfTrigger).toHaveAttribute('aria-expanded', 'true');
+
+    // Clicking the trigger while open must NOT close the mega-menu
+    await user.click(pdfTrigger);
     expect(screen.getByRole('region', { name: 'PDF Studio tools' })).toBeInTheDocument();
 
-    await user.keyboard('{Escape}');
-    expect(pdfTrigger).toHaveAttribute('aria-expanded', 'false');
+    // Moving cursor away closes the mega-menu
+    await user.unhover(pdfTrigger);
+    await waitFor(() => {
+      expect(screen.queryByRole('region', { name: 'PDF Studio tools' })).not.toBeInTheDocument();
+    });
 
     const photoTrigger = screen.getByRole('button', { name: 'Photo Studio' });
-    await user.click(photoTrigger);
+    await user.hover(photoTrigger);
+    expect(await screen.findByRole('region', { name: 'Photo Studio tools' })).toBeInTheDocument();
     expect(photoTrigger).toHaveAttribute('aria-expanded', 'true');
+
+    await user.click(photoTrigger);
     expect(screen.getByRole('region', { name: 'Photo Studio tools' })).toBeInTheDocument();
 
     await user.keyboard('{Escape}');
