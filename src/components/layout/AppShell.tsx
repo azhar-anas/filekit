@@ -288,11 +288,11 @@ export function AppShell({ theme, onToggleTheme, children }: AppShellProps) {
                   setPaletteOpen(true);
                 }}
                 aria-label="Open command search"
-                className="min-h-[40px] px-3 rounded-lg border border-[var(--border-control)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] text-xs font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors"
+                className="hidden lg:inline-flex min-h-[40px] px-3 rounded-lg border border-[var(--border-control)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] text-xs font-semibold items-center gap-2 cursor-pointer transition-colors"
               >
                 <SearchIcon className="w-4 h-4 shrink-0" />
-                <span className="hidden sm:inline">Search</span>
-                <kbd className="hidden md:inline px-1.5 py-0.5 rounded bg-[var(--bg-subtle)] border border-[var(--border-hairline)] text-[10px] font-mono text-[var(--ink-secondary)]">
+                <span>Search</span>
+                <kbd className="px-1.5 py-0.5 rounded bg-[var(--bg-subtle)] border border-[var(--border-hairline)] text-[10px] font-mono text-[var(--ink-secondary)]">
                   Ctrl+K
                 </kbd>
               </button>

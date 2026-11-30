@@ -65,8 +65,10 @@ describe('Mega-menus, Ctrl+K Command Palette, and HomePage layout', () => {
     expect(
       await screen.findByRole('heading', { name: 'PDF to Excel / Markdown' }, { timeout: 5000 }),
     ).toBeInTheDocument();
-    // Header Search (Ctrl+K) button appears on non-home tool pages
-    expect(screen.getByRole('button', { name: 'Open command search' })).toBeInTheDocument();
+    // Header Search (Ctrl+K) button appears on desktop for non-home tool pages, hidden on mobile (< lg)
+    const searchBtn = screen.getByRole('button', { name: 'Open command search' });
+    expect(searchBtn).toBeInTheDocument();
+    expect(searchBtn.className).toContain('hidden lg:inline-flex');
 
     // Reopen and verify Escape closes cleanly
     fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
