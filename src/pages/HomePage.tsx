@@ -71,14 +71,12 @@ function ToolCard({ tool, accentOverride }: { tool: ToolMeta; accentOverride?: T
 function StudioCarouselRow({
   id,
   title,
-  subtitle,
   studio,
   tools,
   onViewAll,
 }: {
   id: string;
   title: string;
-  subtitle: string;
   studio: ToolCategory;
   tools: ToolMeta[];
   onViewAll: () => void;
@@ -111,23 +109,12 @@ function StudioCarouselRow({
     }
   };
 
-  const isPdf = studio === 'pdf';
-
   return (
     <section aria-labelledby={id} className="space-y-3.5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <h2 id={id} className="font-display text-base sm:text-lg font-bold text-[var(--ink-primary)]">
-            {title}
-          </h2>
-          <span
-            className={`text-xs font-semibold ${
-              isPdf ? 'text-[var(--accent-text)]' : 'text-[var(--photo-text)]'
-            }`}
-          >
-            {subtitle}
-          </span>
-        </div>
+        <h2 id={id} className="font-display text-base sm:text-lg font-bold text-[var(--ink-primary)]">
+          {title}
+        </h2>
 
         <div className="flex items-center gap-2">
           <button
@@ -215,7 +202,7 @@ export function HomePage() {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search tools (e.g. kompres, kunci, blur)..."
+              placeholder="Search tools (e.g. compress, merge, blur)..."
               aria-label="Search tools"
               className="w-full min-h-[44px] pl-10 pr-3.5 rounded-lg border border-[var(--border-control)] bg-[var(--bg-surface)] text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]"
             />
@@ -311,7 +298,6 @@ export function HomePage() {
           <StudioCarouselRow
             id="heading-pdf"
             title="PDF Studio"
-            subtitle="Organize, edit, convert, and secure PDFs"
             studio="pdf"
             tools={pdfTools}
             onViewAll={() => setFilter('pdf')}
@@ -320,7 +306,6 @@ export function HomePage() {
           <StudioCarouselRow
             id="heading-photo"
             title="Photo Studio"
-            subtitle="Convert, edit, create, and protect photos"
             studio="photo"
             tools={photoTools}
             onViewAll={() => setFilter('photo')}

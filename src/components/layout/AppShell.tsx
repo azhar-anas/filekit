@@ -16,6 +16,9 @@ import {
   ChevronDownIcon,
   CloseIcon,
   FileKitMark,
+  GitHubIcon,
+  InstagramIcon,
+  LinkedInIcon,
   MenuIcon,
   SearchIcon,
   ToolIcon,
@@ -175,6 +178,7 @@ export function AppShell({ theme, onToggleTheme, children }: AppShellProps) {
     };
   }, [clearTimers]);
 
+  const isHomePage = location.pathname === '/';
   const isPdfStudioActive = Boolean(
     activeTool && activeTool.categories.includes('pdf') && !activeTool.quickNav,
   );
@@ -276,21 +280,23 @@ export function AppShell({ theme, onToggleTheme, children }: AppShellProps) {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => {
-                setOpenStudio(null);
-                setPaletteOpen(true);
-              }}
-              aria-label="Open command search"
-              className="min-h-[40px] px-3 rounded-lg border border-[var(--border-control)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] text-xs font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors"
-            >
-              <SearchIcon className="w-4 h-4 shrink-0" />
-              <span className="hidden sm:inline">Search</span>
-              <kbd className="hidden md:inline px-1.5 py-0.5 rounded bg-[var(--bg-subtle)] border border-[var(--border-hairline)] text-[10px] font-mono text-[var(--ink-secondary)]">
-                Ctrl+K
-              </kbd>
-            </button>
+            {!isHomePage && (
+              <button
+                type="button"
+                onClick={() => {
+                  setOpenStudio(null);
+                  setPaletteOpen(true);
+                }}
+                aria-label="Open command search"
+                className="min-h-[40px] px-3 rounded-lg border border-[var(--border-control)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] text-xs font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors"
+              >
+                <SearchIcon className="w-4 h-4 shrink-0" />
+                <span className="hidden sm:inline">Search</span>
+                <kbd className="hidden md:inline px-1.5 py-0.5 rounded bg-[var(--bg-subtle)] border border-[var(--border-hairline)] text-[10px] font-mono text-[var(--ink-secondary)]">
+                  Ctrl+K
+                </kbd>
+              </button>
+            )}
 
             <ThemeToggle theme={theme} onToggle={onToggleTheme} />
 
@@ -499,11 +505,50 @@ export function AppShell({ theme, onToggleTheme, children }: AppShellProps) {
       <main className="flex-1 flex flex-col w-full">{children}</main>
 
       <footer className="mt-auto border-t border-[var(--border-hairline)] bg-[var(--bg-surface)]">
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[var(--ink-secondary)]">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[var(--ink-secondary)]">
           <p>Processed locally in your browser. Files stay on your device with zero server uploads.</p>
-          <p className="font-display font-bold text-[var(--ink-primary)]">
-            File<span className="text-[var(--accent-text)]">Kit</span>
-          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <div className="flex items-center gap-1.5">
+              <a
+                href="https://github.com/azhar-anas"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub"
+                title="GitHub"
+                className="w-7 h-7 rounded-md inline-flex items-center justify-center text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] transition-colors"
+              >
+                <GitHubIcon className="w-4 h-4" />
+              </a>
+              <a
+                href="https://www.linkedin.com/in/azhar-anas"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn"
+                title="LinkedIn"
+                className="w-7 h-7 rounded-md inline-flex items-center justify-center text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] transition-colors"
+              >
+                <LinkedInIcon className="w-4 h-4" />
+              </a>
+              <a
+                href="https://www.instagram.com/azharns_"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
+                title="Instagram"
+                className="w-7 h-7 rounded-md inline-flex items-center justify-center text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] transition-colors"
+              >
+                <InstagramIcon className="w-4 h-4" />
+              </a>
+            </div>
+            <span aria-hidden="true" className="h-3.5 w-px bg-[var(--border-hairline)]" />
+            <span>&copy; Azhar Anas 2026</span>
+            <span aria-hidden="true" className="text-[var(--border-control)]">
+              &middot;
+            </span>
+            <p className="font-display font-bold text-[var(--ink-primary)]">
+              File<span className="text-[var(--accent-text)]">Kit</span>
+            </p>
+          </div>
         </div>
       </footer>
     </div>

@@ -83,7 +83,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search tools (e.g. compress, kunci, sensor, tabel, blur)..."
+            placeholder="Search tools (e.g. compress, password, redact, excel, blur)..."
             aria-label="Command palette search"
             className="flex-1 bg-transparent text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)] focus:outline-none min-h-[32px]"
           />
@@ -108,7 +108,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
                 No tools found for &quot;{query.trim()}&quot;
               </p>
               <p className="text-xs text-[var(--ink-secondary)]">
-                Try keywords like compress, merge, password, redact, blur, excel, or ktp.
+                Try keywords like compress, merge, password, redact, blur, excel, or exif.
               </p>
             </div>
           ) : (

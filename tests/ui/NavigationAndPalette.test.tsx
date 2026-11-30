@@ -13,11 +13,17 @@ describe('Mega-menus, Ctrl+K Command Palette, and HomePage layout', () => {
       </MemoryRouter>,
     );
 
-    // Check top-level navbar links on left and Search trigger on right
+    // Check top-level navbar links on left; header Search trigger is hidden on Home to avoid duplicate search bars
     expect(screen.getByRole('link', { name: 'Compress Files' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Merge PDF' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Split PDF' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Open command search' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Open command search' })).not.toBeInTheDocument();
+
+    // Check footer social links and copyright
+    expect(screen.getByText('© Azhar Anas 2026')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/azhar-anas');
+    expect(screen.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/in/azhar-anas');
+    expect(screen.getByRole('link', { name: 'Instagram' })).toHaveAttribute('href', 'https://www.instagram.com/azharns_');
 
     // Open PDF Studio mega-menu
     await user.click(screen.getByRole('button', { name: 'PDF Studio' }));
@@ -59,6 +65,8 @@ describe('Mega-menus, Ctrl+K Command Palette, and HomePage layout', () => {
     expect(
       await screen.findByRole('heading', { name: 'PDF to Excel / Markdown' }, { timeout: 5000 }),
     ).toBeInTheDocument();
+    // Header Search (Ctrl+K) button appears on non-home tool pages
+    expect(screen.getByRole('button', { name: 'Open command search' })).toBeInTheDocument();
 
     // Reopen and verify Escape closes cleanly
     fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
@@ -76,6 +84,8 @@ describe('Mega-menus, Ctrl+K Command Palette, and HomePage layout', () => {
     );
 
     expect(screen.queryByText(/Most Used Workflows/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Organize, edit, convert, and secure PDFs/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Convert, edit, create, and protect photos/i)).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Scroll PDF Studio right' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Scroll Photo Studio right' })).toBeInTheDocument();
 
