@@ -35,7 +35,11 @@ function ToolCard({ tool }: { tool: ToolMeta }) {
           </span>
         </div>
 
-        <h3 className="font-display text-[15px] font-bold text-[var(--ink-primary)] group-hover:text-[var(--accent-text)] transition-colors">
+        <h3
+          className={`font-display text-[15px] font-bold text-[var(--ink-primary)] transition-colors ${
+            isPdf ? 'group-hover:text-[var(--accent-text)]' : 'group-hover:text-[var(--photo-text)]'
+          }`}
+        >
           {tool.name}
         </h3>
         <p className="text-xs sm:text-sm text-[var(--ink-secondary)] mt-1.5 leading-relaxed">

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import type { ToolMeta } from '../../types/tools';
@@ -39,20 +39,39 @@ export function ToolWorkspace({
   const location = useLocation();
   const isActive = location.pathname === tool.path;
   const [globalDrag, setGlobalDrag] = useState(false);
+  const dragDepthRef = useRef(0);
+  const globalDragRef = useRef(false);
+
+  const clearGlobalDrag = useCallback(() => {
+    dragDepthRef.current = 0;
+    if (globalDragRef.current) {
+      globalDragRef.current = false;
+      setGlobalDrag(false);
+    }
+  }, []);
+
+  const handleDropzoneFiles = useCallback(
+    (files: FileList | File[]) => {
+      clearGlobalDrag();
+      onFilesAdded(files);
+    },
+    [clearGlobalDrag, onFilesAdded],
+  );
 
   useEffect(() => {
     if (!isActive) {
-      setGlobalDrag(false);
+      clearGlobalDrag();
       return;
     }
-
-    let depth = 0;
 
     const onDragEnter = (e: DragEvent) => {
       if (!e.dataTransfer?.types?.includes('Files')) return;
       e.preventDefault();
-      depth += 1;
-      setGlobalDrag(true);
+      dragDepthRef.current += 1;
+      if (!globalDragRef.current) {
+        globalDragRef.current = true;
+        setGlobalDrag(true);
+      }
     };
 
     const onDragOver = (e: DragEvent) => {
@@ -62,29 +81,61 @@ export function ToolWorkspace({
 
     const onDragLeave = (e: DragEvent) => {
       if (!e.dataTransfer?.types?.includes('Files')) return;
-      depth = Math.max(0, depth - 1);
-      if (depth === 0) setGlobalDrag(false);
+      dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
+      // relatedTarget is null (or target is window/document) when the pointer leaves the viewport.
+      const leftViewport =
+        ('relatedTarget' in e && e.relatedTarget === null) ||
+        e.target === e.currentTarget ||
+        e.target === document;
+      if (dragDepthRef.current === 0 || leftViewport) {
+        clearGlobalDrag();
+      }
+    };
+
+    // Capture-phase drop always clears the overlay even when a child Dropzone stops propagation.
+    const onDropCapture = () => {
+      clearGlobalDrag();
     };
 
     const onDrop = (e: DragEvent) => {
+      clearGlobalDrag();
       if (!e.dataTransfer?.files?.length) return;
       e.preventDefault();
-      depth = 0;
-      setGlobalDrag(false);
       onFilesAdded(e.dataTransfer.files);
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') clearGlobalDrag();
+    };
+
+    // Browsers suppress pointermove/mousedown during an active OS file drag; firing means drag ended.
+    const onPointerResume = () => {
+      if (globalDragRef.current) clearGlobalDrag();
     };
 
     window.addEventListener('dragenter', onDragEnter);
     window.addEventListener('dragover', onDragOver);
     window.addEventListener('dragleave', onDragLeave);
+    window.addEventListener('drop', onDropCapture, true);
     window.addEventListener('drop', onDrop);
+    window.addEventListener('dragend', clearGlobalDrag);
+    window.addEventListener('blur', clearGlobalDrag);
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('pointermove', onPointerResume, { passive: true });
+    window.addEventListener('mousedown', onPointerResume, { passive: true });
     return () => {
       window.removeEventListener('dragenter', onDragEnter);
       window.removeEventListener('dragover', onDragOver);
       window.removeEventListener('dragleave', onDragLeave);
+      window.removeEventListener('drop', onDropCapture, true);
       window.removeEventListener('drop', onDrop);
+      window.removeEventListener('dragend', clearGlobalDrag);
+      window.removeEventListener('blur', clearGlobalDrag);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('pointermove', onPointerResume);
+      window.removeEventListener('mousedown', onPointerResume);
     };
-  }, [isActive, onFilesAdded]);
+  }, [clearGlobalDrag, isActive, onFilesAdded]);
 
   const isPdf = tool.category === 'pdf';
 
@@ -133,7 +184,7 @@ export function ToolWorkspace({
               buttonLabel={selectLabel}
               helperText={dropHelper}
               formats={formats}
-              onFiles={onFilesAdded}
+              onFiles={handleDropzoneFiles}
             />
           </div>
         </section>
