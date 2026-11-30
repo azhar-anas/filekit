@@ -126,3 +126,12 @@ input[type="range"].fk-range {
   border-color: var(--accent) !important;
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent);
 }
+
+.fk-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.fk-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

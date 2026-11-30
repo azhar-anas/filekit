@@ -16,3 +16,6 @@ my conversation with Gemini web.pdf
 
 # Wrangler local state
 .wrangler/
+
+# Generated WASM runtime assets synced from node_modules at build time
+public/wasm/

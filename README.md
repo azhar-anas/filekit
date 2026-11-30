@@ -3,7 +3,7 @@
   <h1>FileKit</h1>
   <p>
     <strong>Private, browser-based document and photo toolkit.</strong><br />
-    12 everyday PDF, photo, and privacy tools running locally in your browser with zero file uploads.
+    24 PDF, photo, and privacy tools running locally in your browser with zero file uploads.
   </p>
 
   <p>
@@ -16,6 +16,7 @@
   <p>
     <img src="https://img.shields.io/badge/PDF.js-4.10-E1251B?style=for-the-badge&logo=mozilla&logoColor=ffffff" alt="PDF.js 4.10" />
     <img src="https://img.shields.io/badge/pdf--lib-1.17-1F2937?style=for-the-badge&logo=adobeacrobatreader&logoColor=ffffff" alt="pdf-lib 1.17" />
+    <img src="https://img.shields.io/badge/WebAssembly-QPDF_%2B_MediaPipe-654FF0?style=for-the-badge&logo=webassembly&logoColor=ffffff" alt="WebAssembly QPDF and MediaPipe" />
     <img src="https://img.shields.io/badge/JSZip-3.10-D97706?style=for-the-badge&logo=files&logoColor=ffffff" alt="JSZip 3.10" />
     <img src="https://img.shields.io/badge/Vitest-3-6E9F18?style=for-the-badge&logo=vitest&logoColor=ffffff" alt="Vitest 3" />
     <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-2563EB?style=for-the-badge" alt="MIT License" /></a>
@@ -26,28 +27,22 @@
 
 ## Highlights
 
-- **100% Client-Side:** All PDF, image, and metadata processing runs locally in browser memory with zero server uploads.
-- **Zero Runtime CDNs:** Self-hosted fonts (`@fontsource`) and locally bundled `.js` PDF.js worker with automatic fallback.
-- **Persistent Workspaces:** Queued files and settings remain intact when switching between tools.
-- **Light & Dark Mode:** Responsive interface with accessible controls and keyboard navigation.
+- **100% Client-Side:** All PDF, image, WASM, and AI processing runs locally in browser memory with zero server uploads.
+- **Zero Runtime CDNs:** Self-hosted fonts (`@fontsource`), local PDF.js worker, local QPDF WebAssembly worker, and bundled MediaPipe BlazeFace model.
+- **Fast Navigation:** 3-column `PDF Studio` and `Photo Studio` mega-menus, bilingual EN/ID `Ctrl+K` Command Palette, and lazy-loaded tool chunks.
+- **Persistent Workspaces:** Queued files and edits remain intact when switching between tools, with Light and Dark theme support.
 
-## Tools (12)
+## Tools (24)
 
-### PDF Studio
-- **Compress Files** (`JPG`, `PNG`, `WebP`, `BMP`, `PDF`): 4 compression levels, Target Max KB ceiling, grayscale, Portal-Safe mode, and before/after slider.
-- **Merge PDF**: Lossless vector merging with drag-and-drop and keyboard reordering.
-- **Split PDF**: Visual page picker, custom page ranges, or fixed intervals with ZIP export.
-- **Organize PDF**: Reorder, rotate 90 degrees, delete, reverse, or reset pages losslessly.
-- **Watermark & Page Numbers**: Live page preview with vector text stamps and automatic numbering.
-- **Sign PDF**: Draw, type, or upload a PNG signature/stamp and place it visually on any page.
+### PDF Studio (16)
+- **Organize & Optimize:** `Compress Files` *(PDF + Photo)* · `Merge PDF` · `Split & Organize` · `Repair PDF` (QPDF WASM) · `Scan to PDF`
+- **Edit & Convert:** `Sign PDF` · `Watermark & Page Numbers` · `Crop & Rotate PDF` · `Edit & Fill Forms` · `PDF to Images` · `PDF to Excel / Markdown` · `HTML to PDF`
+- **Security & Privacy:** `Protect & Unlock PDF` (AES-256) · `Redact PDF` (permanent rasterization) · `Compare PDF` (visual + text diff) · `Clean Metadata` *(PDF + Photo)*
 
-### Photo & Privacy Studio
-- **Image Converter**: Batch convert between `JPG`, `PNG`, `WebP`, and 24-bit `BMP` with resize and quality controls.
-- **Images to PDF**: Combine photos into A4, US Letter, or fit-to-image PDFs (merged or separate).
-- **PDF to Images**: Export PDF pages up to 216 DPI (`3x`) as `JPG`, `PNG`, or `WebP`.
-- **Crop & Resize Photo**: Interactive crop with ID presets (`3x4`, `4x6`, `2x3`, `1:1`, `16:9`, `A4`), rotate, flip, and exact pixel resize.
-- **Protect Photo**: Redact sensitive regions (Pixelate, Blur, Solid) and apply verification watermarks.
-- **Clean Metadata**: Inspect and strip EXIF, GPS, IPTC, XMP, and PDF `/Info` metadata losslessly.
+### Photo Studio (10)
+- **Optimize & Convert:** `Compress Files` *(PDF + Photo)* · `Image Converter` (`JPG`, `PNG`, `WebP`, `BMP`, `AVIF`) · `Images to PDF` · `HTML to Image`
+- **Edit & Create:** `Crop, Resize & Rotate` · `Photo Editor` · `Meme Generator`
+- **Security & Privacy:** `Blur Face & Censor` (local BlazeFace + box/brush) · `Protect Photo` · `Clean Metadata` *(PDF + Photo)*
 
 ## Quick Start
 
@@ -60,11 +55,11 @@ npm install
 npm run dev
 ```
 
-**Scripts:** `npm run dev` (local server) · `npm run build` (production bundle in `dist/`) · `npm run preview` (preview build) · `npm test` (Vitest) · `npm run typecheck` (`tsc --noEmit`)
+**Scripts:** `npm run dev` (sync WASM + dev server) · `npm run build` (sync WASM + typecheck + bundle in `dist/`) · `npm run preview` (preview build) · `npm test` (Vitest) · `npm run typecheck` (`tsc --noEmit`)
 
 ## Deployment
 
-FileKit builds into a pure static site (`dist/`). `wrangler.jsonc` configures Cloudflare static assets with SPA fallback, and `public/_headers` sets JavaScript content types.
+FileKit builds into a static site (`dist/`). `wrangler.jsonc` configures Cloudflare Workers Static Assets with SPA fallback, and `public/_headers` sets JavaScript and WebAssembly content types.
 
 - **Cloudflare (Workers Builds):** Build command `npm run build`, deploy command `npx wrangler deploy`, variable `NODE_VERSION=22`.
 - **Netlify / Vercel:** Build command `npm run build`, output directory `dist`, with an SPA rewrite of all routes to `/index.html`.

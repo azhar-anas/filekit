@@ -16,7 +16,7 @@ async function makeTestPdfFile(name: string, author = 'Azhar'): Promise<File> {
 }
 
 describe('Interactive click-through verification', () => {
-  it('opens and closes the mobile Tools drawer and navigates to a tool route', async () => {
+  it('opens and closes the mobile Tools drawer with sticky search and navigates to a tool route', async () => {
     const user = userEvent.setup();
     render(
       <MemoryRouter initialEntries={['/']}>
@@ -27,17 +27,19 @@ describe('Interactive click-through verification', () => {
     await user.click(screen.getByRole('button', { name: /Open all tools menu/i }));
     const drawer = screen.getByRole('dialog', { name: /All FileKit Tools/i });
     expect(drawer).toBeInTheDocument();
+    expect(within(drawer).getByRole('searchbox', { name: /Search tools in menu/i })).toBeInTheDocument();
 
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog', { name: /All FileKit Tools/i })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Open all tools menu/i }));
     const openDrawer = screen.getByRole('dialog', { name: /All FileKit Tools/i });
-    await user.click(within(openDrawer).getByRole('link', { name: 'Clean Metadata' }));
+    const cleanLinks = within(openDrawer).getAllByRole('link', { name: /Clean Metadata/i });
+    await user.click(cleanLinks[0]);
     expect(await screen.findByRole('heading', { name: 'Clean Metadata' })).toBeInTheDocument();
   });
 
-  it('inspects and scrubs real PDF metadata end-to-end inside Clean Metadata UI', async () => {
+  it('inspects, scrubs, and verifies real PDF metadata end-to-end inside Clean Metadata UI', async () => {
     const user = userEvent.setup();
     render(
       <MemoryRouter initialEntries={['/tools/clean-metadata']}>
@@ -58,6 +60,7 @@ describe('Interactive click-through verification', () => {
 
     await user.click(screen.getByRole('button', { name: /Clean Metadata \(1 file\)/i }));
     expect(await screen.findByText(/PDF Info & XMP cleared losslessly/i)).toBeInTheDocument();
+    expect(screen.getByText(/Verified tags: .* before -> 0 after/i)).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /Download Clean File/i }).length).toBeGreaterThanOrEqual(1);
   });
 

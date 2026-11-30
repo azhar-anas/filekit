@@ -1,14 +1,26 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { TOOL_REGISTRY } from '../../types/tools';
+import {
+  PDF_STUDIO_COLUMNS,
+  PHOTO_STUDIO_COLUMNS,
+  TOOL_REGISTRY,
+  getToolsByStudioColumn,
+  resolveToolByPathname,
+  searchTools,
+  type ToolCategory,
+  type ToolMeta,
+} from '../../types/tools';
 import type { ThemeMode } from '../../lib/theme';
 import {
   ChevronDownIcon,
   CloseIcon,
   FileKitMark,
+  MenuIcon,
+  SearchIcon,
   ToolIcon,
 } from '../icons/ToolIcons';
+import { CommandPalette } from '../ui/CommandPalette';
 import { ThemeToggle } from './ThemeToggle';
 
 interface AppShellProps {
@@ -17,49 +29,167 @@ interface AppShellProps {
   children: ReactNode;
 }
 
+type OpenStudio = ToolCategory | null;
+
+const HOVER_OPEN_DELAY_MS = 120;
+const HOVER_CLOSE_DELAY_MS = 160;
+
+function MegaMenuColumn({
+  title,
+  tools,
+  studio,
+  activeToolId,
+  onSelect,
+}: {
+  title: string;
+  tools: ToolMeta[];
+  studio: ToolCategory;
+  activeToolId: string | null;
+  onSelect: () => void;
+}) {
+  const isPdf = studio === 'pdf';
+  return (
+    <div className="min-w-0 space-y-1.5">
+      <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--ink-secondary)] px-2.5 pb-1">
+        {title}
+      </p>
+      <div className="space-y-0.5">
+        {tools.map((tool) => {
+          const isActive = activeToolId === tool.id;
+          return (
+            <Link
+              key={`${studio}-${tool.id}`}
+              to={tool.path}
+              onClick={onSelect}
+              className={`group flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm font-medium transition-colors ${
+                isActive
+                  ? isPdf
+                    ? 'bg-[var(--accent-soft)] text-[var(--accent-soft-text)] font-semibold'
+                    : 'bg-[var(--photo-soft)] text-[var(--photo-soft-text)] font-semibold'
+                  : 'text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]'
+              }`}
+            >
+              <ToolIcon
+                id={tool.id}
+                className={`w-4 h-4 shrink-0 ${
+                  isPdf ? 'text-[var(--accent-text)]' : 'text-[var(--photo-text)]'
+                }`}
+              />
+              <span className="truncate">{tool.name}</span>
+              {tool.dualFormat && (
+                <span className="ml-auto px-1.5 py-0.5 rounded bg-[var(--bg-subtle)] text-[10px] font-semibold text-[var(--ink-secondary)] shrink-0">
+                  PDF + Photo
+                </span>
+              )}
+            </Link>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export function AppShell({ theme, onToggleTheme, children }: AppShellProps) {
   const location = useLocation();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  const activeTool = useMemo(() => resolveToolByPathname(location.pathname), [location.pathname]);
+  const headerRef = useRef<HTMLElement>(null);
+  const openTimerRef = useRef<number | null>(null);
+  const closeTimerRef = useRef<number | null>(null);
 
-  const quickTools = TOOL_REGISTRY.filter((tool) => tool.quickNav);
-  const pdfTools = TOOL_REGISTRY.filter((tool) => tool.category === 'pdf');
-  const photoTools = TOOL_REGISTRY.filter((tool) => tool.category === 'photo');
+  const [openStudio, setOpenStudio] = useState<OpenStudio>(null);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [mobileQuery, setMobileQuery] = useState('');
+  const [mobileAccordion, setMobileAccordion] = useState<{ pdf: boolean; photo: boolean }>({
+    pdf: true,
+    photo: true,
+  });
+
+  const quickTools = useMemo(() => TOOL_REGISTRY.filter((tool) => tool.quickNav), []);
+  const mobileSearchResults = useMemo(() => searchTools(mobileQuery, 'all'), [mobileQuery]);
+
+  const clearTimers = useCallback(() => {
+    if (openTimerRef.current !== null) {
+      window.clearTimeout(openTimerRef.current);
+      openTimerRef.current = null;
+    }
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  }, []);
+
+  const scheduleOpen = useCallback(
+    (studio: ToolCategory) => {
+      clearTimers();
+      openTimerRef.current = window.setTimeout(() => {
+        setOpenStudio(studio);
+      }, HOVER_OPEN_DELAY_MS);
+    },
+    [clearTimers],
+  );
+
+  const scheduleClose = useCallback(() => {
+    clearTimers();
+    closeTimerRef.current = window.setTimeout(() => {
+      setOpenStudio(null);
+    }, HOVER_CLOSE_DELAY_MS);
+  }, [clearTimers]);
 
   useEffect(() => {
-    setMenuOpen(false);
+    clearTimers();
+    setOpenStudio(null);
     setDrawerOpen(false);
+    setMobileQuery('');
     if (typeof window.scrollTo === 'function') {
       window.scrollTo(0, 0);
     }
-  }, [location.pathname]);
+  }, [clearTimers, location.pathname]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setMenuOpen(false);
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setOpenStudio(null);
         setDrawerOpen(false);
+        setPaletteOpen((prev) => !prev);
+        return;
+      }
+      if (e.key === 'Escape') {
+        setOpenStudio(null);
+        setDrawerOpen(false);
+        setPaletteOpen(false);
       }
     };
     const onClickOutside = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setMenuOpen(false);
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
+        setOpenStudio(null);
       }
     };
     window.addEventListener('keydown', onKey);
     document.addEventListener('mousedown', onClickOutside);
     return () => {
+      clearTimers();
       window.removeEventListener('keydown', onKey);
       document.removeEventListener('mousedown', onClickOutside);
     };
-  }, []);
+  }, [clearTimers]);
+
+  const isPdfStudioActive = Boolean(
+    activeTool && activeTool.categories.includes('pdf') && !activeTool.quickNav,
+  );
+  const isPhotoStudioActive = Boolean(
+    activeTool && activeTool.categories.includes('photo') && !activeTool.quickNav,
+  );
 
   return (
     <div className="min-h-dvh flex flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
-      <header className="sticky top-0 z-40 bg-[var(--bg-surface)] border-b border-[var(--border-hairline)]">
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-4 lg:gap-6 min-w-0">
+      <header
+        ref={headerRef}
+        className="sticky top-0 z-40 bg-[var(--bg-surface)] border-b border-[var(--border-hairline)]"
+      >
+        <div className="relative max-w-[1400px] mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 xl:gap-5 min-w-0">
             <Link
               to="/"
               aria-label="FileKit Home"
@@ -75,12 +205,16 @@ export function AppShell({ theme, onToggleTheme, children }: AppShellProps) {
 
             <nav aria-label="Primary tools" className="hidden lg:flex items-center gap-1">
               {quickTools.map((tool) => {
-                const active = location.pathname === tool.path;
+                const active = activeTool?.id === tool.id;
                 return (
                   <Link
                     key={tool.id}
                     to={tool.path}
-                    className={`min-h-[40px] px-3 py-2 rounded-lg text-sm font-semibold inline-flex items-center transition-colors ${
+                    onMouseEnter={() => {
+                      clearTimers();
+                      setOpenStudio(null);
+                    }}
+                    className={`min-h-[40px] px-2.5 xl:px-3 py-2 rounded-lg text-sm font-semibold inline-flex items-center whitespace-nowrap transition-colors ${
                       active
                         ? 'bg-[var(--accent-soft)] text-[var(--accent-soft-text)]'
                         : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]'
@@ -91,84 +225,117 @@ export function AppShell({ theme, onToggleTheme, children }: AppShellProps) {
                 );
               })}
 
-              <div ref={dropdownRef} className="relative">
-                <button
-                  type="button"
-                  aria-expanded={menuOpen}
-                  aria-haspopup="true"
-                  onClick={() => setMenuOpen((prev) => !prev)}
-                  className="min-h-[40px] px-3 py-2 rounded-lg text-sm font-semibold inline-flex items-center gap-1.5 text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] cursor-pointer transition-colors"
-                >
-                  All Tools
-                  <ChevronDownIcon
-                    className={`w-4 h-4 transition-transform duration-150 ${menuOpen ? 'rotate-180' : ''}`}
-                  />
-                </button>
+              <button
+                type="button"
+                aria-expanded={openStudio === 'pdf'}
+                aria-haspopup="true"
+                onMouseEnter={() => scheduleOpen('pdf')}
+                onMouseLeave={scheduleClose}
+                onClick={() => {
+                  clearTimers();
+                  setOpenStudio((cur) => (cur === 'pdf' ? null : 'pdf'));
+                }}
+                className={`min-h-[40px] px-2.5 xl:px-3 py-2 rounded-lg text-sm font-semibold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
+                  openStudio === 'pdf' || isPdfStudioActive
+                    ? 'bg-[var(--accent-soft)] text-[var(--accent-soft-text)]'
+                    : 'text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]'
+                }`}
+              >
+                PDF Studio
+                <ChevronDownIcon
+                  className={`w-4 h-4 transition-transform duration-150 ${
+                    openStudio === 'pdf' ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
 
-                {menuOpen && (
-                  <div className="absolute left-0 top-full mt-2 w-[540px] rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-lg p-4 grid grid-cols-2 gap-4 z-50">
-                    <div>
-                      <p className="text-xs font-bold uppercase tracking-wider text-[var(--accent-text)] px-2 pb-2">
-                        PDF Studio
-                      </p>
-                      <div className="space-y-0.5">
-                        {pdfTools.map((tool) => (
-                          <Link
-                            key={tool.id}
-                            to={tool.path}
-                            className={`flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm font-medium transition-colors ${
-                              location.pathname === tool.path
-                                ? 'bg-[var(--accent-soft)] text-[var(--accent-soft-text)] font-semibold'
-                                : 'text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]'
-                            }`}
-                          >
-                            <ToolIcon id={tool.id} className="w-4 h-4 shrink-0 text-[var(--accent-text)]" />
-                            <span className="truncate">{tool.name}</span>
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div>
-                      <p className="text-xs font-bold uppercase tracking-wider text-[var(--photo-text)] px-2 pb-2">
-                        Photo Studio
-                      </p>
-                      <div className="space-y-0.5">
-                        {photoTools.map((tool) => (
-                          <Link
-                            key={tool.id}
-                            to={tool.path}
-                            className={`flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm font-medium transition-colors ${
-                              location.pathname === tool.path
-                                ? 'bg-[var(--photo-soft)] text-[var(--photo-soft-text)] font-semibold'
-                                : 'text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]'
-                            }`}
-                          >
-                            <ToolIcon id={tool.id} className="w-4 h-4 shrink-0 text-[var(--photo-text)]" />
-                            <span className="truncate">{tool.name}</span>
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
+              <button
+                type="button"
+                aria-expanded={openStudio === 'photo'}
+                aria-haspopup="true"
+                onMouseEnter={() => scheduleOpen('photo')}
+                onMouseLeave={scheduleClose}
+                onClick={() => {
+                  clearTimers();
+                  setOpenStudio((cur) => (cur === 'photo' ? null : 'photo'));
+                }}
+                className={`min-h-[40px] px-2.5 xl:px-3 py-2 rounded-lg text-sm font-semibold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
+                  openStudio === 'photo' || isPhotoStudioActive
+                    ? 'bg-[var(--photo-soft)] text-[var(--photo-soft-text)]'
+                    : 'text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]'
+                }`}
+              >
+                Photo Studio
+                <ChevronDownIcon
+                  className={`w-4 h-4 transition-transform duration-150 ${
+                    openStudio === 'photo' ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
             </nav>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setOpenStudio(null);
+                setPaletteOpen(true);
+              }}
+              aria-label="Open command search"
+              className="min-h-[40px] px-3 rounded-lg border border-[var(--border-control)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] text-xs font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors"
+            >
+              <SearchIcon className="w-4 h-4 shrink-0" />
+              <span className="hidden sm:inline">Search</span>
+              <kbd className="hidden md:inline px-1.5 py-0.5 rounded bg-[var(--bg-subtle)] border border-[var(--border-hairline)] text-[10px] font-mono text-[var(--ink-secondary)]">
+                Ctrl+K
+              </kbd>
+            </button>
+
             <ThemeToggle theme={theme} onToggle={onToggleTheme} />
 
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label="Open all tools menu"
-              className="lg:hidden min-h-[44px] px-3.5 rounded-lg border border-[var(--border-control)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-[var(--ink-primary)] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              className="lg:hidden min-h-[40px] px-3 rounded-lg border border-[var(--border-control)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-[var(--ink-primary)] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
             >
-              Tools
-              <ChevronDownIcon className="w-4 h-4" />
+              <MenuIcon className="w-4 h-4" />
+              <span>Tools</span>
             </button>
           </div>
+
+          {openStudio && (
+            <div
+              role="region"
+              aria-label={openStudio === 'pdf' ? 'PDF Studio tools' : 'Photo Studio tools'}
+              onMouseEnter={clearTimers}
+              onMouseLeave={scheduleClose}
+              className="hidden lg:grid grid-cols-3 gap-5 absolute left-1/2 -translate-x-1/2 top-full mt-1.5 w-[min(900px,calc(100vw-2rem))] rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-xl p-5 z-50"
+            >
+              {openStudio === 'pdf'
+                ? PDF_STUDIO_COLUMNS.map((col) => (
+                    <MegaMenuColumn
+                      key={col.id}
+                      title={col.title}
+                      studio="pdf"
+                      activeToolId={activeTool?.id ?? null}
+                      tools={getToolsByStudioColumn('pdf', col.id)}
+                      onSelect={() => setOpenStudio(null)}
+                    />
+                  ))
+                : PHOTO_STUDIO_COLUMNS.map((col) => (
+                    <MegaMenuColumn
+                      key={col.id}
+                      title={col.title}
+                      studio="photo"
+                      activeToolId={activeTool?.id ?? null}
+                      tools={getToolsByStudioColumn('photo', col.id)}
+                      onSelect={() => setOpenStudio(null)}
+                    />
+                  ))}
+            </div>
+          )}
         </div>
       </header>
 
@@ -197,65 +364,137 @@ export function AppShell({ theme, onToggleTheme, children }: AppShellProps) {
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-4 space-y-5">
-              <Link
-                to="/"
-                className={`flex items-center min-h-[44px] px-3 rounded-lg text-sm font-semibold ${
-                  location.pathname === '/'
-                    ? 'bg-[var(--bg-subtle)] text-[var(--ink-primary)]'
-                    : 'text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)]'
-                }`}
-              >
-                Home Hub
-              </Link>
-
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[var(--accent-text)] px-3 pb-2">
-                  PDF Studio
-                </p>
-                <div className="space-y-1">
-                  {pdfTools.map((tool) => (
-                    <Link
-                      key={tool.id}
-                      to={tool.path}
-                      className={`flex items-center gap-3 min-h-[44px] px-3 rounded-lg text-sm font-medium ${
-                        location.pathname === tool.path
-                          ? 'bg-[var(--accent-soft)] text-[var(--accent-soft-text)] font-semibold'
-                          : 'text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]'
-                      }`}
-                    >
-                      <ToolIcon id={tool.id} className="w-4 h-4 shrink-0 text-[var(--accent-text)]" />
-                      {tool.name}
-                    </Link>
-                  ))}
-                </div>
+            <div className="sticky top-0 z-10 p-3 bg-[var(--bg-surface)] border-b border-[var(--border-hairline)]">
+              <div className="relative">
+                <SearchIcon className="w-4 h-4 text-[var(--ink-secondary)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="search"
+                  value={mobileQuery}
+                  onChange={(e) => setMobileQuery(e.target.value)}
+                  placeholder="Search 24 tools..."
+                  aria-label="Search tools in menu"
+                  className="w-full min-h-[40px] pl-9 pr-3 rounded-lg border border-[var(--border-control)] bg-[var(--bg-canvas)] text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]"
+                />
               </div>
+            </div>
 
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[var(--photo-text)] px-3 pb-2">
-                  Photo Studio
-                </p>
-                <div className="space-y-1">
-                  {photoTools.map((tool) => (
-                    <Link
-                      key={tool.id}
-                      to={tool.path}
-                      className={`flex items-center gap-3 min-h-[44px] px-3 rounded-lg text-sm font-medium ${
-                        location.pathname === tool.path
-                          ? 'bg-[var(--photo-soft)] text-[var(--photo-soft-text)] font-semibold'
-                          : 'text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]'
-                      }`}
+            <div className="flex-1 overflow-y-auto p-3 space-y-3">
+              {mobileQuery.trim() ? (
+                mobileSearchResults.length === 0 ? (
+                  <p className="text-xs text-[var(--ink-secondary)] text-center py-6">
+                    No tools match &quot;{mobileQuery.trim()}&quot;.
+                  </p>
+                ) : (
+                  <div className="space-y-1">
+                    {mobileSearchResults.map((tool) => {
+                      const isPhotoOnly = !tool.categories.includes('pdf');
+                      return (
+                        <Link
+                          key={tool.id}
+                          to={tool.path}
+                          className="flex items-center gap-3 min-h-[44px] px-3 rounded-lg text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]"
+                        >
+                          <ToolIcon
+                            id={tool.id}
+                            className={`w-4 h-4 shrink-0 ${
+                              isPhotoOnly ? 'text-[var(--photo-text)]' : 'text-[var(--accent-text)]'
+                            }`}
+                          />
+                          <span className="truncate">{tool.name}</span>
+                          {tool.dualFormat && (
+                            <span className="ml-auto px-1.5 py-0.5 rounded bg-[var(--bg-subtle)] text-[10px] font-semibold text-[var(--ink-secondary)]">
+                              PDF + Photo
+                            </span>
+                          )}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                )
+              ) : (
+                <>
+                  <Link
+                    to="/"
+                    className={`flex items-center min-h-[42px] px-3 rounded-lg text-sm font-semibold ${
+                      location.pathname === '/'
+                        ? 'bg-[var(--bg-subtle)] text-[var(--ink-primary)]'
+                        : 'text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)]'
+                    }`}
+                  >
+                    Home Hub
+                  </Link>
+
+                  <div className="rounded-xl border border-[var(--border-hairline)] overflow-hidden">
+                    <button
+                      type="button"
+                      aria-expanded={mobileAccordion.pdf}
+                      onClick={() =>
+                        setMobileAccordion((cur) => ({ ...cur, pdf: !cur.pdf }))
+                      }
+                      className="w-full min-h-[44px] px-3.5 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-[var(--accent-text)] bg-[var(--bg-subtle)]/50 cursor-pointer"
                     >
-                      <ToolIcon id={tool.id} className="w-4 h-4 shrink-0 text-[var(--photo-text)]" />
-                      {tool.name}
-                    </Link>
-                  ))}
-                </div>
-              </div>
+                      <span>PDF Studio</span>
+                      <ChevronDownIcon
+                        className={`w-4 h-4 transition-transform ${
+                          mobileAccordion.pdf ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+                    {mobileAccordion.pdf && (
+                      <div className="p-2 space-y-3">
+                        {PDF_STUDIO_COLUMNS.map((col) => (
+                          <MegaMenuColumn
+                            key={col.id}
+                            title={col.title}
+                            studio="pdf"
+                            activeToolId={activeTool?.id ?? null}
+                            tools={getToolsByStudioColumn('pdf', col.id)}
+                            onSelect={() => setDrawerOpen(false)}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="rounded-xl border border-[var(--border-hairline)] overflow-hidden">
+                    <button
+                      type="button"
+                      aria-expanded={mobileAccordion.photo}
+                      onClick={() =>
+                        setMobileAccordion((cur) => ({ ...cur, photo: !cur.photo }))
+                      }
+                      className="w-full min-h-[44px] px-3.5 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-[var(--photo-text)] bg-[var(--bg-subtle)]/50 cursor-pointer"
+                    >
+                      <span>Photo Studio</span>
+                      <ChevronDownIcon
+                        className={`w-4 h-4 transition-transform ${
+                          mobileAccordion.photo ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+                    {mobileAccordion.photo && (
+                      <div className="p-2 space-y-3">
+                        {PHOTO_STUDIO_COLUMNS.map((col) => (
+                          <MegaMenuColumn
+                            key={col.id}
+                            title={col.title}
+                            studio="photo"
+                            activeToolId={activeTool?.id ?? null}
+                            tools={getToolsByStudioColumn('photo', col.id)}
+                            onSelect={() => setDrawerOpen(false)}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </div>
       )}
+
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
 
       <main className="flex-1 flex flex-col w-full">{children}</main>
 

@@ -42,21 +42,26 @@ export function ToolIcon({ id, className = 'w-5 h-5' }: { id: ToolId; className?
           <path d="M14 13h4m-2-2v4" />
         </svg>
       );
-    case 'split-pdf':
+    case 'split-organize':
       return (
         <svg {...common}>
-          <rect x="3" y="5" width="7" height="14" rx="1.5" />
-          <rect x="14" y="5" width="7" height="14" rx="1.5" />
-          <path d="M12 3v3m0 4v4m0 4v3" />
+          <rect x="3" y="4" width="7.5" height="16" rx="1.5" />
+          <rect x="13.5" y="4" width="7.5" height="7" rx="1.5" />
+          <rect x="13.5" y="13" width="7.5" height="7" rx="1.5" />
         </svg>
       );
-    case 'organize-pdf':
+    case 'repair-pdf':
       return (
         <svg {...common}>
-          <rect x="3" y="3" width="7.5" height="7.5" rx="1.5" />
-          <rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5" />
-          <rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5" />
-          <path d="M14 17.5h7m-3.5-3.5v7" />
+          <path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.8-2.8 2.2-2.6Z" />
+        </svg>
+      );
+    case 'scan-to-pdf':
+      return (
+        <svg {...common}>
+          <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M4 16v2a2 2 0 0 0 2 2h2M16 20h2a2 2 0 0 0 2-2v-2" />
+          <path d="M5 12h14" />
+          <rect x="8" y="8" width="8" height="8" rx="1" />
         </svg>
       );
     case 'watermark-pdf':
@@ -72,6 +77,70 @@ export function ToolIcon({ id, className = 'w-5 h-5' }: { id: ToolId; className?
         <svg {...common}>
           <path d="M16.5 4.5 19.5 7.5 10 17H7v-3l9.5-9.5Z" />
           <path d="M4 20h16" />
+        </svg>
+      );
+    case 'crop-rotate-pdf':
+      return (
+        <svg {...common}>
+          <path d="M6 3v12h12" />
+          <path d="M3 6h12v12" />
+          <path d="M19.5 9A5.5 5.5 0 0 0 14 4" />
+          <path d="M20 6v3h-3" />
+        </svg>
+      );
+    case 'edit-fill-pdf':
+      return (
+        <svg {...common}>
+          <rect x="4" y="3" width="16" height="18" rx="2" />
+          <path d="M8 8h8M8 12h5" />
+          <rect x="8" y="15" width="8" height="3" rx="0.8" />
+        </svg>
+      );
+    case 'pdf-to-images':
+      return (
+        <svg {...common}>
+          <rect x="3" y="5" width="13" height="14" rx="2" />
+          <path d="M6 15 9.5 11.5 13 15" />
+          <circle cx="8" cy="9" r="1" fill="currentColor" stroke="none" />
+          <path d="M19 8v9a2 2 0 0 1-2 2H9" />
+        </svg>
+      );
+    case 'pdf-to-excel-md':
+      return (
+        <svg {...common}>
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <path d="M3 10h18M9 4v16M15 10v10" />
+        </svg>
+      );
+    case 'html-to-pdf':
+      return (
+        <svg {...common}>
+          <path d="m7 9-3 3 3 3M17 9l3 3-3 3M13.5 6l-3 12" />
+        </svg>
+      );
+    case 'protect-unlock-pdf':
+      return (
+        <svg {...common}>
+          <rect x="5" y="11" width="14" height="10" rx="2" />
+          <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+          <circle cx="12" cy="16" r="1.2" fill="currentColor" stroke="none" />
+        </svg>
+      );
+    case 'redact-pdf':
+      return (
+        <svg {...common}>
+          <rect x="4" y="3" width="16" height="18" rx="2" />
+          <path d="M8 8h8" />
+          <rect x="7.5" y="11" width="9" height="3.2" rx="0.6" fill="currentColor" stroke="none" />
+          <path d="M8 17h6" />
+        </svg>
+      );
+    case 'compare-pdf':
+      return (
+        <svg {...common}>
+          <rect x="3" y="4" width="7.5" height="16" rx="1.5" />
+          <rect x="13.5" y="4" width="7.5" height="16" rx="1.5" />
+          <path d="M6 9h2M16 9h2M6 13h2M16 15h2" />
         </svg>
       );
     case 'convert-image':
@@ -90,13 +159,11 @@ export function ToolIcon({ id, className = 'w-5 h-5' }: { id: ToolId; className?
           <path d="M7.5 17h9" />
         </svg>
       );
-    case 'pdf-to-images':
+    case 'html-to-image':
       return (
         <svg {...common}>
-          <rect x="3" y="5" width="13" height="14" rx="2" />
-          <path d="M6 15 9.5 11.5 13 15" />
-          <circle cx="8" cy="9" r="1" fill="currentColor" stroke="none" />
-          <path d="M19 8v9a2 2 0 0 1-2 2H9" />
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <path d="m8 10-2 2 2 2M16 10l2 2-2 2M13 9l-2 6" />
         </svg>
       );
     case 'crop-resize':
@@ -104,6 +171,31 @@ export function ToolIcon({ id, className = 'w-5 h-5' }: { id: ToolId; className?
         <svg {...common}>
           <path d="M7 3v14h14" />
           <path d="M3 7h14v14" />
+        </svg>
+      );
+    case 'photo-editor':
+      return (
+        <svg {...common}>
+          <path d="M4 7h4m4 0h8M4 12h10m4 0h2M4 17h6m4 0h6" />
+          <circle cx="10" cy="7" r="2" />
+          <circle cx="16" cy="12" r="2" />
+          <circle cx="12" cy="17" r="2" />
+        </svg>
+      );
+    case 'meme-generator':
+      return (
+        <svg {...common}>
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <path d="M7 8h10M7 16h10" />
+          <circle cx="9.5" cy="12" r="1" fill="currentColor" stroke="none" />
+          <circle cx="14.5" cy="12" r="1" fill="currentColor" stroke="none" />
+        </svg>
+      );
+    case 'blur-face':
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="8" />
+          <path d="M8.5 10h2M13.5 10h2M9.5 15c.8.8 1.6 1.1 2.5 1.1s1.7-.3 2.5-1.1" />
         </svg>
       );
     case 'protect-photo':
@@ -179,6 +271,30 @@ export function ChevronDownIcon(props: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
       <path d="M6 9l6 6 6-6" />
+    </svg>
+  );
+}
+
+export function ChevronLeftIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="m15 6-6 6 6 6" />
+    </svg>
+  );
+}
+
+export function ChevronRightIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="m9 6 6 6-6 6" />
+    </svg>
+  );
+}
+
+export function MenuIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" aria-hidden="true" {...props}>
+      <path d="M4 7h16M4 12h16M4 17h16" />
     </svg>
   );
 }

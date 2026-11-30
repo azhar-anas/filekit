@@ -1,4 +1,5 @@
 let cachedWebpSupport: boolean | null = null;
+let cachedAvifSupport: boolean | null = null;
 
 export function supportsWebPEncode(): boolean {
   if (cachedWebpSupport !== null) return cachedWebpSupport;
@@ -11,6 +12,19 @@ export function supportsWebPEncode(): boolean {
     cachedWebpSupport = false;
   }
   return cachedWebpSupport;
+}
+
+export function supportsAvifEncode(): boolean {
+  if (cachedAvifSupport !== null) return cachedAvifSupport;
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = 2;
+    canvas.height = 2;
+    cachedAvifSupport = canvas.toDataURL('image/avif').startsWith('data:image/avif');
+  } catch {
+    cachedAvifSupport = false;
+  }
+  return cachedAvifSupport;
 }
 
 export function loadImageFromUrl(url: string): Promise<HTMLImageElement> {
@@ -109,7 +123,6 @@ export function renderToCanvas(
   } = options;
 
   const rot = ((rotation % 360) + 360) % 360;
-  const swapped = rot === 90 || rot === 270;
   const natW = img instanceof HTMLImageElement ? img.naturalWidth || img.width : img.width;
   const natH = img instanceof HTMLImageElement ? img.naturalHeight || img.height : img.height;
 
@@ -118,15 +131,33 @@ export function renderToCanvas(
   let srcH = natH;
 
   if (rot !== 0 || flipX || flipY) {
+    const rad = (rot * Math.PI) / 180;
+    const isRightAngle = rot === 90 || rot === 270;
+    const isStraight = rot === 0 || rot === 180;
+    const rotW = isStraight
+      ? natW
+      : isRightAngle
+        ? natH
+        : Math.max(1, Math.ceil(Math.abs(natW * Math.cos(rad)) + Math.abs(natH * Math.sin(rad))));
+    const rotH = isStraight
+      ? natH
+      : isRightAngle
+        ? natW
+        : Math.max(1, Math.ceil(Math.abs(natW * Math.sin(rad)) + Math.abs(natH * Math.cos(rad))));
+
     const transformed = document.createElement('canvas');
-    transformed.width = swapped ? natH : natW;
-    transformed.height = swapped ? natW : natH;
+    transformed.width = rotW;
+    transformed.height = rotH;
     const tCtx = transformed.getContext('2d');
     if (tCtx) {
+      if (fillBg) {
+        tCtx.fillStyle = fillBg;
+        tCtx.fillRect(0, 0, rotW, rotH);
+      }
       tCtx.imageSmoothingEnabled = true;
       tCtx.imageSmoothingQuality = 'high';
-      tCtx.translate(transformed.width / 2, transformed.height / 2);
-      if (rot !== 0) tCtx.rotate((rot * Math.PI) / 180);
+      tCtx.translate(rotW / 2, rotH / 2);
+      if (rot !== 0) tCtx.rotate(rad);
       tCtx.scale(flipX ? -1 : 1, flipY ? -1 : 1);
       tCtx.drawImage(img, -natW / 2, -natH / 2);
     }

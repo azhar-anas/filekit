@@ -28,6 +28,7 @@ interface CleanItem {
     blob: Blob;
     name: string;
     methodLabel: string;
+    remainingFields: number;
   } | null;
 }
 
@@ -133,10 +134,20 @@ export function CleanMetadataTool() {
             res.method === 'upright-baked'
               ? 'Baked upright & EXIF removed'
               : 'Lossless binary strip (ICC preserved)';
+          const verifiedBytes = new Uint8Array(await res.blob.arrayBuffer());
+          const afterReport = inspectImageMetadata(verifiedBytes, res.blob.type);
           setItems((prev) =>
             prev.map((it) =>
               it.id === item.id
-                ? { ...it, cleaned: { blob: res.blob, name: outName, methodLabel } }
+                ? {
+                    ...it,
+                    cleaned: {
+                      blob: res.blob,
+                      name: outName,
+                      methodLabel,
+                      remainingFields: afterReport.fields.length,
+                    },
+                  }
                 : it,
             ),
           );
@@ -144,6 +155,7 @@ export function CleanMetadataTool() {
         } else {
           const raw = await item.file.arrayBuffer();
           const bytes = await stripPdfMetadataBytes(raw);
+          const afterReport = await inspectPdfInfo(bytes);
           const blob = new Blob([bytes.buffer as ArrayBuffer], { type: 'application/pdf' });
           const outName = `${getBaseName(item.file.name)}_clean.pdf`;
           setItems((prev) =>
@@ -151,7 +163,12 @@ export function CleanMetadataTool() {
               it.id === item.id
                 ? {
                     ...it,
-                    cleaned: { blob, name: outName, methodLabel: 'PDF Info & XMP cleared losslessly' },
+                    cleaned: {
+                      blob,
+                      name: outName,
+                      methodLabel: 'PDF Info & XMP cleared losslessly',
+                      remainingFields: afterReport.fields.length,
+                    },
                   }
                 : it,
             ),
@@ -290,9 +307,14 @@ export function CleanMetadataTool() {
                     <p className="text-xs text-[var(--ink-secondary)]">Scanning segments...</p>
                   ) : item.cleaned ? (
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border-hairline)]">
-                      <span className="text-xs font-bold text-[var(--success)]">
-                        {item.cleaned.methodLabel}
-                      </span>
+                      <div className="space-y-0.5">
+                        <span className="text-xs font-bold text-[var(--success)] block">
+                          {item.cleaned.methodLabel}
+                        </span>
+                        <span className="text-[11px] text-[var(--ink-secondary)] tabular-nums block">
+                          Verified tags: {item.fields.length} before -&gt; {item.cleaned.remainingFields} after
+                        </span>
+                      </div>
                       <Button
                         variant="success"
                         size="sm"

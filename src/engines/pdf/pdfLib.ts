@@ -286,3 +286,70 @@ export async function stripPdfMetadataBytes(bytes: Uint8Array | ArrayBuffer): Pr
 
   return doc.save({ useObjectStreams: true, updateFieldAppearances: false });
 }
+
+export interface PdfPageCropRotateSpec {
+  /** 1-based page number. */
+  pageNumber: number;
+  /** Normalized crop rect in top-left UI coordinates (0..1). */
+  crop?: { x: number; y: number; width: number; height: number } | null;
+  /** Clockwise rotation delta in degrees (0, 90, 180, 270). */
+  rotationDelta?: number;
+}
+
+export async function cropAndRotatePdfBytes(
+  sourceBytes: Uint8Array | ArrayBuffer,
+  specs: PdfPageCropRotateSpec[],
+): Promise<Uint8Array> {
+  const doc = await openPdfLib(sourceBytes);
+  const pages = doc.getPages();
+
+  for (const spec of specs) {
+    const page = pages[spec.pageNumber - 1];
+    if (!page) continue;
+
+    if (spec.crop) {
+      const { x, y, width, height } = spec.crop;
+      const isFull = x <= 0.002 && y <= 0.002 && width >= 0.996 && height >= 0.996;
+      if (!isFull) {
+        const box = page.getCropBox();
+        const curRot = ((page.getRotation().angle % 360) + 360) % 360;
+        let nx = x;
+        let ny = y;
+        let nw = width;
+        let nh = height;
+
+        // Map visual top-left normalized coordinates back to unrotated PDF box coordinates.
+        if (curRot === 90) {
+          nx = y;
+          ny = 1 - x - width;
+          nw = height;
+          nh = width;
+        } else if (curRot === 180) {
+          nx = 1 - x - width;
+          ny = 1 - y - height;
+        } else if (curRot === 270) {
+          nx = 1 - y - height;
+          ny = x;
+          nw = height;
+          nh = width;
+        }
+
+        const cropX = box.x + nx * box.width;
+        const cropW = Math.max(12, nw * box.width);
+        const cropH = Math.max(12, nh * box.height);
+        // PDF vertical origin is bottom-left.
+        const cropY = box.y + box.height - (ny + nh) * box.height;
+
+        page.setCropBox(cropX, cropY, cropW, cropH);
+        page.setMediaBox(cropX, cropY, cropW, cropH);
+      }
+    }
+
+    if (spec.rotationDelta && spec.rotationDelta % 360 !== 0) {
+      const current = page.getRotation().angle;
+      page.setRotation(degrees((current + spec.rotationDelta + 360) % 360));
+    }
+  }
+
+  return doc.save({ useObjectStreams: true });
+}

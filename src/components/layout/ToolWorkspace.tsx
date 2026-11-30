@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
-import type { ToolMeta } from '../../types/tools';
+import { resolveToolByPathname, type ToolMeta } from '../../types/tools';
 import { Dropzone } from '../ui/Dropzone';
 import { ToolIcon, UploadIcon } from '../icons/ToolIcons';
 
@@ -37,7 +37,7 @@ export function ToolWorkspace({
   inspectorFooter,
 }: ToolWorkspaceProps) {
   const location = useLocation();
-  const isActive = location.pathname === tool.path;
+  const isActive = resolveToolByPathname(location.pathname)?.id === tool.id;
   const [globalDrag, setGlobalDrag] = useState(false);
   const dragDepthRef = useRef(0);
   const globalDragRef = useRef(false);

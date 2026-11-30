@@ -10,13 +10,14 @@ interface SegmentedControlProps<T extends string> {
   options: SegmentOption<T>[];
   value: T;
   onChange: (value: T) => void;
-  columns?: 2 | 3 | 4;
+  columns?: 2 | 3 | 4 | 5;
 }
 
-const COL_CLASSES: Record<2 | 3 | 4, string> = {
+const COL_CLASSES: Record<2 | 3 | 4 | 5, string> = {
   2: 'grid-cols-2',
   3: 'grid-cols-3',
   4: 'grid-cols-4',
+  5: 'grid-cols-5',
 };
 
 export function SegmentedControl<T extends string>({

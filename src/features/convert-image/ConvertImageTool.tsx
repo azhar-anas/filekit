@@ -12,6 +12,7 @@ import {
   canvasToBlob,
   loadImageFromUrl,
   renderToCanvas,
+  supportsAvifEncode,
   supportsWebPEncode,
 } from '../../engines/image/canvas';
 import { downloadBatch, triggerDownload } from '../../lib/download';
@@ -19,7 +20,7 @@ import { createUid, formatBytes, getBaseName, getExtension, yieldToMainThread } 
 import { objectUrls } from '../../lib/memory';
 import { getToolById } from '../../types/tools';
 
-type TargetFormat = 'jpg' | 'png' | 'webp' | 'bmp';
+type TargetFormat = 'jpg' | 'png' | 'webp' | 'bmp' | 'avif';
 
 interface ConvertItem {
   id: string;
@@ -38,6 +39,7 @@ const FORMAT_HINTS: Record<TargetFormat, string> = {
   png: 'Lossless format preserving transparency and crisp text/graphics.',
   webp: 'Modern web format with strong compression and alpha support.',
   bmp: 'Uncompressed 24-bit Windows bitmap encoded natively in browser.',
+  avif: 'High-efficiency modern web format when supported natively by your browser.',
 };
 
 export function ConvertImageTool() {
@@ -45,6 +47,7 @@ export function ConvertImageTool() {
   const { pushToast } = useToast();
   const addInputRef = useRef<HTMLInputElement>(null);
   const webpSupported = useMemo(() => supportsWebPEncode(), []);
+  const avifSupported = useMemo(() => supportsAvifEncode(), []);
 
   const [items, setItems] = useState<ConvertItem[]>([]);
   const [format, setFormat] = useState<TargetFormat>('jpg');
@@ -146,7 +149,9 @@ export function ConvertImageTool() {
         ? 'image/png'
         : format === 'webp'
           ? 'image/webp'
-          : 'image/jpeg';
+          : format === 'avif'
+            ? 'image/avif'
+            : 'image/jpeg';
 
     let ok = 0;
 
@@ -379,7 +384,7 @@ export function ConvertImageTool() {
               </span>
               <SegmentedControl
                 ariaLabel="Target image format"
-                columns={4}
+                columns={5}
                 value={format}
                 onChange={(f) => {
                   setFormat(f);
@@ -397,6 +402,14 @@ export function ConvertImageTool() {
                       : 'WebP export requires Chrome, Edge, or Firefox',
                   },
                   { value: 'bmp', label: 'BMP' },
+                  {
+                    value: 'avif',
+                    label: 'AVIF',
+                    disabled: !avifSupported,
+                    title: avifSupported
+                      ? 'Export AVIF'
+                      : 'AVIF Canvas export is not supported in this browser',
+                  },
                 ]}
               />
               <p className="text-xs text-[var(--ink-secondary)]">{FORMAT_HINTS[format]}</p>
@@ -407,7 +420,7 @@ export function ConvertImageTool() {
               )}
             </div>
 
-            {(format === 'jpg' || format === 'webp') && (
+            {(format === 'jpg' || format === 'webp' || format === 'avif') && (
               <div className="space-y-1.5">
                 <div className="flex justify-between text-xs tabular-nums">
                   <label htmlFor="cimgQuality" className="font-bold uppercase tracking-wider text-[var(--ink-secondary)]">

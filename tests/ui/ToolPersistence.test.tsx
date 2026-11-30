@@ -38,7 +38,7 @@ describe('Tool workspace persistence across navigation', () => {
     expect(await screen.findByRole('heading', { name: 'Merge PDF' }, { timeout: 5000 })).toBeVisible();
 
     // Switch back to Compress Files
-    await user.click(screen.getByRole('link', { name: 'Compress' }));
+    await user.click(screen.getByRole('link', { name: 'Compress Files' }));
 
     // Queue and file must still be present and visible
     expect(await screen.findByRole('heading', { name: 'Compression Queue' }, { timeout: 5000 })).toBeVisible();
@@ -75,7 +75,7 @@ describe('Tool workspace persistence across navigation', () => {
     expect(await screen.findByText('dropped-in-merge.pdf', {}, { timeout: 5000 })).toBeVisible();
 
     // Return to Compress Files: queue must still have only 1 file (first-only.pdf)
-    await user.click(screen.getByRole('link', { name: 'Compress' }));
+    await user.click(screen.getByRole('link', { name: 'Compress Files' }));
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: 'Compression Queue' })).toBeVisible();
     });

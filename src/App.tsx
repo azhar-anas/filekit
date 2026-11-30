@@ -6,7 +6,7 @@ import { Button } from './components/ui/Button';
 import { ToastProvider } from './components/ui/ToastContext';
 import { applyTheme, getInitialTheme, toggleTheme, type ThemeMode } from './lib/theme';
 import { HomePage } from './pages/HomePage';
-import { TOOL_REGISTRY, type ToolId } from './types/tools';
+import { resolveToolByPathname, type ToolId } from './types/tools';
 
 const TOOL_COMPONENTS: Record<ToolId, LazyExoticComponent<ComponentType>> = {
   compress: lazy(() =>
@@ -15,13 +15,16 @@ const TOOL_COMPONENTS: Record<ToolId, LazyExoticComponent<ComponentType>> = {
   'merge-pdf': lazy(() =>
     import('./features/merge-pdf/MergePdfTool').then((m) => ({ default: m.MergePdfTool })),
   ),
-  'split-pdf': lazy(() =>
-    import('./features/split-pdf/SplitPdfTool').then((m) => ({ default: m.SplitPdfTool })),
-  ),
-  'organize-pdf': lazy(() =>
-    import('./features/organize-pdf/OrganizePdfTool').then((m) => ({
-      default: m.OrganizePdfTool,
+  'split-organize': lazy(() =>
+    import('./features/split-organize/SplitOrganizeTool').then((m) => ({
+      default: m.SplitOrganizeTool,
     })),
+  ),
+  'repair-pdf': lazy(() =>
+    import('./features/repair-pdf/RepairPdfTool').then((m) => ({ default: m.RepairPdfTool })),
+  ),
+  'scan-to-pdf': lazy(() =>
+    import('./features/scan-to-pdf/ScanToPdfTool').then((m) => ({ default: m.ScanToPdfTool })),
   ),
   'watermark-pdf': lazy(() =>
     import('./features/watermark-pdf/WatermarkPdfTool').then((m) => ({
@@ -30,6 +33,45 @@ const TOOL_COMPONENTS: Record<ToolId, LazyExoticComponent<ComponentType>> = {
   ),
   'sign-pdf': lazy(() =>
     import('./features/sign-pdf/SignPdfTool').then((m) => ({ default: m.SignPdfTool })),
+  ),
+  'crop-rotate-pdf': lazy(() =>
+    import('./features/crop-rotate-pdf/CropRotatePdfTool').then((m) => ({
+      default: m.CropRotatePdfTool,
+    })),
+  ),
+  'edit-fill-pdf': lazy(() =>
+    import('./features/edit-fill-pdf/EditFillPdfTool').then((m) => ({
+      default: m.EditFillPdfTool,
+    })),
+  ),
+  'pdf-to-images': lazy(() =>
+    import('./features/pdf-to-images/PdfToImagesTool').then((m) => ({
+      default: m.PdfToImagesTool,
+    })),
+  ),
+  'pdf-to-excel-md': lazy(() =>
+    import('./features/pdf-to-excel-md/PdfToExcelMdTool').then((m) => ({
+      default: m.PdfToExcelMdTool,
+    })),
+  ),
+  'html-to-pdf': lazy(() =>
+    import('./features/html-to-pdf/HtmlToPdfTool').then((m) => ({ default: m.HtmlToPdfTool })),
+  ),
+  'protect-unlock-pdf': lazy(() =>
+    import('./features/protect-unlock-pdf/ProtectUnlockPdfTool').then((m) => ({
+      default: m.ProtectUnlockPdfTool,
+    })),
+  ),
+  'redact-pdf': lazy(() =>
+    import('./features/redact-pdf/RedactPdfTool').then((m) => ({ default: m.RedactPdfTool })),
+  ),
+  'compare-pdf': lazy(() =>
+    import('./features/compare-pdf/ComparePdfTool').then((m) => ({ default: m.ComparePdfTool })),
+  ),
+  'clean-metadata': lazy(() =>
+    import('./features/clean-metadata/CleanMetadataTool').then((m) => ({
+      default: m.CleanMetadataTool,
+    })),
   ),
   'convert-image': lazy(() =>
     import('./features/convert-image/ConvertImageTool').then((m) => ({
@@ -41,22 +83,30 @@ const TOOL_COMPONENTS: Record<ToolId, LazyExoticComponent<ComponentType>> = {
       default: m.ImagesToPdfTool,
     })),
   ),
-  'pdf-to-images': lazy(() =>
-    import('./features/pdf-to-images/PdfToImagesTool').then((m) => ({
-      default: m.PdfToImagesTool,
+  'html-to-image': lazy(() =>
+    import('./features/html-to-image/HtmlToImageTool').then((m) => ({
+      default: m.HtmlToImageTool,
     })),
   ),
   'crop-resize': lazy(() =>
     import('./features/crop-resize/CropResizeTool').then((m) => ({ default: m.CropResizeTool })),
   ),
+  'photo-editor': lazy(() =>
+    import('./features/photo-editor/PhotoEditorTool').then((m) => ({
+      default: m.PhotoEditorTool,
+    })),
+  ),
+  'meme-generator': lazy(() =>
+    import('./features/meme-generator/MemeGeneratorTool').then((m) => ({
+      default: m.MemeGeneratorTool,
+    })),
+  ),
+  'blur-face': lazy(() =>
+    import('./features/blur-face/BlurFaceTool').then((m) => ({ default: m.BlurFaceTool })),
+  ),
   'protect-photo': lazy(() =>
     import('./features/protect-photo/ProtectPhotoTool').then((m) => ({
       default: m.ProtectPhotoTool,
-    })),
-  ),
-  'clean-metadata': lazy(() =>
-    import('./features/clean-metadata/CleanMetadataTool').then((m) => ({
-      default: m.CleanMetadataTool,
     })),
   ),
 };
@@ -107,7 +157,7 @@ function ToolLoadingState() {
 function PersistentWorkspaceRouter() {
   const location = useLocation();
   const isHome = location.pathname === '/';
-  const activeTool = TOOL_REGISTRY.find((tool) => tool.path === location.pathname) ?? null;
+  const activeTool = resolveToolByPathname(location.pathname);
 
   const [visitedTools, setVisitedTools] = useState<ToolId[]>(() =>
     activeTool ? [activeTool.id] : [],

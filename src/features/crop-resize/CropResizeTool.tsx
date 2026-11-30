@@ -60,9 +60,11 @@ export function CropResizeTool() {
 
   const [file, setFile] = useState<File | null>(null);
   const [dims, setDims] = useState({ width: 0, height: 0 });
-  const [rotation, setRotation] = useState(0);
+  const [quarterTurn, setQuarterTurn] = useState(0);
+  const [fineAngle, setFineAngle] = useState(0);
   const [flipX, setFlipX] = useState(false);
   const [flipY, setFlipY] = useState(false);
+  const rotation = (quarterTurn + fineAngle + 360) % 360;
   const [aspectId, setAspectId] = useState('free');
   const [crop, setCrop] = useState<NormalizedRect>({ x: 0.05, y: 0.05, width: 0.9, height: 0.9 });
   const [useResize, setUseResize] = useState(false);
@@ -89,9 +91,19 @@ export function CropResizeTool() {
       const ctx = canvas.getContext('2d');
       ctx?.drawImage(transformed, 0, 0);
     }
-    const swapped = rot === 90 || rot === 270;
-    const w = swapped ? img.naturalHeight : img.naturalWidth;
-    const h = swapped ? img.naturalWidth : img.naturalHeight;
+    const rad = (rot * Math.PI) / 180;
+    const isRight = rot === 90 || rot === 270;
+    const isFlat = rot === 0 || rot === 180;
+    const w = isFlat
+      ? img.naturalWidth
+      : isRight
+        ? img.naturalHeight
+        : Math.max(1, Math.ceil(Math.abs(img.naturalWidth * Math.cos(rad)) + Math.abs(img.naturalHeight * Math.sin(rad))));
+    const h = isFlat
+      ? img.naturalHeight
+      : isRight
+        ? img.naturalWidth
+        : Math.max(1, Math.ceil(Math.abs(img.naturalWidth * Math.sin(rad)) + Math.abs(img.naturalHeight * Math.cos(rad))));
     setDims({ width: w, height: h });
   }, []);
 
@@ -117,7 +129,8 @@ export function CropResizeTool() {
         const img = await loadImageFromUrl(url);
         imgRef.current = img;
         setFile(first);
-        setRotation(0);
+        setQuarterTurn(0);
+        setFineAngle(0);
         setFlipX(false);
         setFlipY(false);
         setAspectId('free');
@@ -400,21 +413,32 @@ export function CropResizeTool() {
               </div>
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-3">
               <span className="block text-xs font-bold uppercase tracking-wider text-[var(--ink-secondary)]">
-                Transform
+                Rotate &amp; Flip
               </span>
-              <div className="grid grid-cols-3 gap-1.5">
+              <div className="grid grid-cols-2 gap-1.5">
                 <Button
                   variant="secondary"
                   size="sm"
                   onClick={() => {
-                    setRotation((r) => (r + 90) % 360);
+                    setQuarterTurn((r) => (r + 270) % 360);
+                    setResult(null);
+                  }}
+                >
+                  <RotateIcon className="w-3.5 h-3.5 -scale-x-100" />
+                  Rotate -90°
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    setQuarterTurn((r) => (r + 90) % 360);
                     setResult(null);
                   }}
                 >
                   <RotateIcon className="w-3.5 h-3.5" />
-                  90°
+                  Rotate +90°
                 </Button>
                 <Button
                   variant="secondary"
@@ -424,7 +448,7 @@ export function CropResizeTool() {
                     setResult(null);
                   }}
                 >
-                  Flip H
+                  Flip Horizontal
                 </Button>
                 <Button
                   variant="secondary"
@@ -434,8 +458,43 @@ export function CropResizeTool() {
                     setResult(null);
                   }}
                 >
-                  Flip V
+                  Flip Vertical
                 </Button>
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-xs tabular-nums">
+                  <label htmlFor="cropFineAngle" className="font-semibold text-[var(--ink-secondary)]">
+                    Free Angle
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <span className="font-bold text-[var(--accent-text)]">{fineAngle}°</span>
+                    {fineAngle !== 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFineAngle(0);
+                          setResult(null);
+                        }}
+                        className="text-[11px] font-bold text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] cursor-pointer"
+                      >
+                        Reset
+                      </button>
+                    )}
+                  </div>
+                </div>
+                <input
+                  id="cropFineAngle"
+                  type="range"
+                  min={-45}
+                  max={45}
+                  step={1}
+                  value={fineAngle}
+                  onChange={(e) => {
+                    setFineAngle(Number(e.target.value));
+                    setResult(null);
+                  }}
+                  className="fk-range w-full cursor-pointer"
+                />
               </div>
             </div>
 

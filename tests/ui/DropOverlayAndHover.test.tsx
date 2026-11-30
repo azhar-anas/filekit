@@ -87,10 +87,16 @@ describe('HomePage card hover title colors', () => {
     expect(signHeading.className).not.toContain('group-hover:text-[var(--photo-text)]');
 
     const pdfToImagesHeading = screen.getByRole('heading', { name: 'PDF to Images' });
-    expect(pdfToImagesHeading.className).toContain('group-hover:text-[var(--photo-text)]');
-    expect(pdfToImagesHeading.className).not.toContain('group-hover:text-[var(--accent-text)]');
+    expect(pdfToImagesHeading.className).toContain('group-hover:text-[var(--accent-text)]');
 
     const imagesToPdfHeading = screen.getByRole('heading', { name: 'Images to PDF' });
     expect(imagesToPdfHeading.className).toContain('group-hover:text-[var(--photo-text)]');
+    expect(imagesToPdfHeading.className).not.toContain('group-hover:text-[var(--accent-text)]');
+
+    const photoEditorHeading = screen.getByRole('heading', { name: 'Photo Editor' });
+    expect(photoEditorHeading.className).toContain('group-hover:text-[var(--photo-text)]');
+
+    const blurFaceHeading = screen.getByRole('heading', { name: 'Blur Face & Censor' });
+    expect(blurFaceHeading.className).toContain('group-hover:text-[var(--photo-text)]');
   });
 });
