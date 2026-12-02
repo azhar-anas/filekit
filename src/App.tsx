@@ -8,6 +8,13 @@ import { applyTheme, getInitialTheme, toggleTheme, type ThemeMode } from './lib/
 import { HomePage } from './pages/HomePage';
 import { resolveToolByPathname, type ToolId } from './types/tools';
 
+const PrivacyPage = lazy(() =>
+  import('./pages/PrivacyPage').then((m) => ({ default: m.PrivacyPage })),
+);
+const TermsPage = lazy(() =>
+  import('./pages/TermsPage').then((m) => ({ default: m.TermsPage })),
+);
+
 const TOOL_COMPONENTS: Record<ToolId, LazyExoticComponent<ComponentType>> = {
   compress: lazy(() =>
     import('./features/compress/CompressTool').then((m) => ({ default: m.CompressTool })),
@@ -156,8 +163,14 @@ function ToolLoadingState() {
 
 function PersistentWorkspaceRouter() {
   const location = useLocation();
-  const isHome = location.pathname === '/';
-  const activeTool = resolveToolByPathname(location.pathname);
+  const normalizedPath =
+    location.pathname.length > 1 && location.pathname.endsWith('/')
+      ? location.pathname.slice(0, -1)
+      : location.pathname;
+  const isHome = normalizedPath === '/';
+  const isPrivacy = normalizedPath === '/privacy';
+  const isTerms = normalizedPath === '/terms';
+  const activeTool = resolveToolByPathname(normalizedPath);
 
   const [visitedTools, setVisitedTools] = useState<ToolId[]>(() =>
     activeTool ? [activeTool.id] : [],
@@ -168,7 +181,7 @@ function PersistentWorkspaceRouter() {
     setVisitedTools((prev) => (prev.includes(activeTool.id) ? prev : [...prev, activeTool.id]));
   }, [activeTool]);
 
-  if (!isHome && !activeTool) {
+  if (!isHome && !isPrivacy && !isTerms && !activeTool) {
     return <Navigate to="/" replace />;
   }
 
@@ -177,6 +190,22 @@ function PersistentWorkspaceRouter() {
       {isHome && (
         <ErrorBoundary>
           <HomePage />
+        </ErrorBoundary>
+      )}
+
+      {isPrivacy && (
+        <ErrorBoundary>
+          <Suspense fallback={<ToolLoadingState />}>
+            <PrivacyPage />
+          </Suspense>
+        </ErrorBoundary>
+      )}
+
+      {isTerms && (
+        <ErrorBoundary>
+          <Suspense fallback={<ToolLoadingState />}>
+            <TermsPage />
+          </Suspense>
         </ErrorBoundary>
       )}
 

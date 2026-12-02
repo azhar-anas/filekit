@@ -19,8 +19,15 @@ describe('Mega-menus, Ctrl+K Command Palette, and HomePage layout', () => {
     expect(screen.getByRole('link', { name: 'Split PDF' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Open command search' })).not.toBeInTheDocument();
 
-    // Check footer social links and copyright
-    expect(screen.getByText('© Azhar Anas 2026')).toBeInTheDocument();
+    // Check minimalist single-row footer links, local processing note, copyright, and social icons
+    expect(screen.getByText('© 2026 Azhar Anas')).toBeInTheDocument();
+    expect(screen.getByText('Files processed locally')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy');
+    expect(screen.getByRole('link', { name: 'Terms' })).toHaveAttribute('href', '/terms');
+    expect(screen.getByRole('link', { name: 'Report Bug' })).toHaveAttribute(
+      'href',
+      'https://github.com/azhar-anas/filekit/issues/new',
+    );
     expect(screen.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/azhar-anas');
     expect(screen.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/in/azhar-anas');
     expect(screen.getByRole('link', { name: 'Instagram' })).toHaveAttribute('href', 'https://www.instagram.com/azharns_');
@@ -97,5 +104,22 @@ describe('Mega-menus, Ctrl+K Command Palette, and HomePage layout', () => {
     await user.click(screen.getByRole('button', { name: 'View all (16)' }));
     expect(screen.getByText('16 Matching Tools')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Scroll PDF Studio right' })).not.toBeInTheDocument();
+  });
+
+  it('navigates cleanly to Privacy Policy and Terms of Use pages from the footer', async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>,
+    );
+
+    await user.click(screen.getByRole('link', { name: 'Privacy' }));
+    expect(await screen.findByRole('heading', { name: 'Privacy Policy' }, { timeout: 5000 })).toBeInTheDocument();
+    expect(screen.getByText(/filekit-theme/i)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('link', { name: 'Terms' }));
+    expect(await screen.findByRole('heading', { name: 'Terms of Use' }, { timeout: 5000 })).toBeInTheDocument();
+    expect(screen.getByText(/MIT License/i)).toBeInTheDocument();
   });
 });

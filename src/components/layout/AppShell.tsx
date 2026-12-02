@@ -511,10 +511,61 @@ export function AppShell({ theme, onToggleTheme, children }: AppShellProps) {
       <main className="flex-1 flex flex-col w-full">{children}</main>
 
       <footer className="mt-auto border-t border-[var(--border-hairline)] bg-[var(--bg-surface)]">
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[var(--ink-secondary)]">
-          <p>Processed locally in your browser. Files stay on your device with zero server uploads.</p>
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-3.5 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-[var(--ink-secondary)]">
+          <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-2 gap-y-1">
+            <Link
+              to="/"
+              className="font-display font-bold text-[var(--ink-primary)] hover:opacity-90 transition-opacity"
+            >
+              File<span className="text-[var(--accent-text)]">Kit</span>
+            </Link>
+            <span aria-hidden="true" className="text-[var(--border-control)]">
+              &middot;
+            </span>
+            <span>&copy; 2026 Azhar Anas</span>
+            <span aria-hidden="true" className="text-[var(--border-control)]">
+              &middot;
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                aria-hidden="true"
+                className="w-1.5 h-1.5 rounded-full bg-[var(--success)] shrink-0"
+              />
+              Files processed locally
+            </span>
+          </div>
+
           <div className="flex flex-wrap items-center justify-center gap-3">
-            <div className="flex items-center gap-1.5">
+            <nav aria-label="Legal and support" className="flex items-center gap-4">
+              <Link
+                to="/privacy"
+                className={`transition-colors hover:text-[var(--ink-primary)] ${
+                  location.pathname === '/privacy' ? 'text-[var(--ink-primary)] font-semibold' : ''
+                }`}
+              >
+                Privacy
+              </Link>
+              <Link
+                to="/terms"
+                className={`transition-colors hover:text-[var(--ink-primary)] ${
+                  location.pathname === '/terms' ? 'text-[var(--ink-primary)] font-semibold' : ''
+                }`}
+              >
+                Terms
+              </Link>
+              <a
+                href="https://github.com/azhar-anas/filekit/issues/new"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition-colors hover:text-[var(--ink-primary)]"
+              >
+                Report Bug
+              </a>
+            </nav>
+
+            <span aria-hidden="true" className="h-3.5 w-px bg-[var(--border-hairline)]" />
+
+            <div className="flex items-center gap-1">
               <a
                 href="https://github.com/azhar-anas"
                 target="_blank"
@@ -546,14 +597,6 @@ export function AppShell({ theme, onToggleTheme, children }: AppShellProps) {
                 <InstagramIcon className="w-4 h-4" />
               </a>
             </div>
-            <span aria-hidden="true" className="h-3.5 w-px bg-[var(--border-hairline)]" />
-            <span>&copy; Azhar Anas 2026</span>
-            <span aria-hidden="true" className="text-[var(--border-control)]">
-              &middot;
-            </span>
-            <p className="font-display font-bold text-[var(--ink-primary)]">
-              File<span className="text-[var(--accent-text)]">Kit</span>
-            </p>
           </div>
         </div>
       </footer>
