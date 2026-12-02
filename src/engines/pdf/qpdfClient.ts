@@ -98,3 +98,19 @@ export async function repairPdfWithQpdf(
   // Running qpdf with full object reconstruction rebuilds broken XREF tables and stream lengths.
   return executeQpdfWorker(raw, ['/input.pdf', '/output.pdf']);
 }
+
+export async function optimizePdfWithQpdf(
+  bytes: Uint8Array | ArrayBuffer,
+): Promise<QpdfRunResult> {
+  const raw = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  // Losslessly recompress all Flate streams at level 9, pack object streams, and prune unused resources.
+  return executeQpdfWorker(raw, [
+    '--object-streams=generate',
+    '--stream-data=compress',
+    '--recompress-flate',
+    '--compression-level=9',
+    '--remove-unreferenced-resources=yes',
+    '/input.pdf',
+    '/output.pdf',
+  ]);
+}

@@ -1,11 +1,54 @@
+import { PDFDocument, PDFName } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import {
+  COMPRESS_LEVELS,
   normalizeMonotonicEstimates,
   resolveCompressionMime,
   searchQualityForTargetSize,
 } from '../../src/engines/image/compressImage';
+import { compressPdfLossless } from '../../src/engines/pdf/compressPdf';
 
-describe('compressImage math and policies', () => {
+describe('compressImage and compressPdf math and policies', () => {
+  it('uses crisp non-aggressive PDF raster presets at Low and monotonic progression through Extreme', () => {
+    const { low, medium, high, extreme } = COMPRESS_LEVELS;
+    expect(low.pdfScale).toBeGreaterThanOrEqual(2.0);
+    expect(low.pdfQuality).toBeGreaterThanOrEqual(0.85);
+    expect(low.pdfScale).toBeGreaterThan(medium.pdfScale);
+    expect(medium.pdfScale).toBeGreaterThan(high.pdfScale);
+    expect(high.pdfScale).toBeGreaterThan(extreme.pdfScale);
+    expect(extreme.pdfScale).toBeGreaterThanOrEqual(1.0);
+
+    expect(low.pdfImgMaxDim).toBeGreaterThan(medium.pdfImgMaxDim);
+    expect(medium.pdfImgMaxDim).toBeGreaterThan(high.pdfImgMaxDim);
+    expect(high.pdfImgMaxDim).toBeGreaterThan(extreme.pdfImgMaxDim);
+    expect(low.pdfImgQuality).toBeGreaterThan(medium.pdfImgQuality);
+    expect(medium.pdfImgQuality).toBeGreaterThan(high.pdfImgQuality);
+    expect(high.pdfImgQuality).toBeGreaterThan(extreme.pdfImgQuality);
+  });
+
+  it('compressPdfLossless responds to High/Extreme cleanup and preserves valid PDF pages', async () => {
+    const doc = await PDFDocument.create();
+    doc.addPage([595, 842]);
+    // Inject a large uncompressed XMP metadata stream to simulate real editor bloat.
+    const xmpText = `<x:xmpmeta>${'FileKitMetadataBloat '.repeat(800)}</x:xmpmeta>`;
+    const xmpStream = doc.context.stream(xmpText, {
+      Type: PDFName.of('Metadata'),
+      Subtype: PDFName.of('XML'),
+    });
+    const xmpRef = doc.context.register(xmpStream);
+    doc.catalog.set(PDFName.of('Metadata'), xmpRef);
+    const rawBytes = await doc.save({ useObjectStreams: false });
+    const ab = rawBytes.buffer.slice(rawBytes.byteOffset, rawBytes.byteOffset + rawBytes.byteLength) as ArrayBuffer;
+    const file = new File([ab], 'bloated.pdf', { type: 'application/pdf' });
+
+    const resLow = await compressPdfLossless(file, 'low', false);
+    const resHigh = await compressPdfLossless(file, 'high', false);
+    expect(resHigh.keptOriginal).toBe(false);
+    expect(resHigh.size).toBeLessThan(file.size);
+    expect(resHigh.size).toBeLessThan(resLow.size);
+    expect(resHigh.pageCount).toBe(1);
+  });
+
   it('enforces monotonic estimates low >= medium >= high >= extreme and clamps to original size', () => {
     const est = normalizeMonotonicEstimates(
       { low: 900_000, medium: 950_000, high: 400_000, extreme: 500_000 },

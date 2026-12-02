@@ -33,6 +33,7 @@ interface CachedOutput {
   outputExt: string;
   keptOriginal: boolean;
   reachedFloor: boolean;
+  statusNote: string;
 }
 
 interface CompressQueueItem {
@@ -50,6 +51,7 @@ interface CompressQueueItem {
   level: CompressLevel;
   analyzed: boolean;
   baseEstimates: LevelEstimates;
+  losslessEstimates: LevelEstimates;
   results: Record<string, CachedOutput>;
   status: 'idle' | 'working' | 'done' | 'error';
   progress: number;
@@ -145,6 +147,12 @@ export function CompressTool() {
             high: Math.round(file.size * 0.30),
             extreme: Math.round(file.size * 0.16),
           },
+          losslessEstimates: {
+            low: Math.round(file.size * 0.90),
+            medium: Math.round(file.size * 0.80),
+            high: Math.round(file.size * 0.70),
+            extreme: Math.round(file.size * 0.62),
+          },
           results: {},
           status: 'idle',
           progress: 0,
@@ -179,6 +187,7 @@ export function CompressTool() {
               pageCount: analysis.pageCount,
               thumbnailUrl: analysis.thumbnailUrl,
               baseEstimates: analysis.baseEstimates,
+              losslessEstimates: analysis.losslessEstimates,
               analyzed: true,
             }));
           } catch (err) {
@@ -233,15 +242,16 @@ export function CompressTool() {
           patchItem(item.id, (cur) => {
             const prevUrl = cur.results[key]?.url;
             if (prevUrl) objectUrls.revoke(prevUrl, SCOPE);
+            const statusNote = out.reachedFloor
+              ? 'Could not reach target ceiling (smallest output kept)'
+              : out.keptOriginal
+                ? 'Already optimal (original preserved)'
+                : 'Compressed';
             return {
               ...cur,
               status: 'done',
               progress: 100,
-              statusText: out.reachedFloor
-                ? 'Could not reach target ceiling (smallest output kept)'
-                : out.keptOriginal
-                  ? 'Already optimal (original preserved)'
-                  : 'Compressed',
+              statusText: statusNote,
               results: {
                 ...cur.results,
                 [key]: {
@@ -252,6 +262,7 @@ export function CompressTool() {
                   outputExt: out.outputExt,
                   keptOriginal: out.keptOriginal,
                   reachedFloor: out.reachedFloor,
+                  statusNote,
                 },
               },
             };
@@ -274,17 +285,22 @@ export function CompressTool() {
         patchItem(item.id, (cur) => {
           const prevUrl = cur.results[key]?.url;
           if (prevUrl) objectUrls.revoke(prevUrl, SCOPE);
+          const statusNote = out.reachedFloor
+            ? 'Could not reach target ceiling (smallest PDF kept)'
+            : out.keptOriginal
+              ? pdfMode === 'lossless' && !targetMaxBytes
+                ? 'Already optimal losslessly (try Raster for smaller size)'
+                : 'Already optimal (original preserved)'
+              : pdfMode === 'lossless' && !targetMaxBytes
+                ? out.recompressedImages && out.recompressedImages > 0
+                  ? `Optimized ${out.recompressedImages} embedded image${out.recompressedImages > 1 ? 's' : ''} (text kept sharp)`
+                  : 'Optimized streams losslessly (text kept sharp)'
+                : 'Compressed';
           return {
             ...cur,
             status: 'done',
             progress: 100,
-            statusText: out.reachedFloor
-              ? 'Could not reach target ceiling (smallest PDF kept)'
-              : out.keptOriginal
-                ? 'Already optimal (original preserved)'
-                : pdfMode === 'lossless' && !targetMaxBytes
-                  ? 'Optimized losslessly'
-                  : 'Compressed',
+            statusText: statusNote,
             results: {
               ...cur.results,
               [key]: {
@@ -295,6 +311,7 @@ export function CompressTool() {
                 outputExt: 'pdf',
                 keptOriginal: out.keptOriginal,
                 reachedFloor: out.reachedFloor,
+                statusNote,
               },
             },
           };
@@ -378,7 +395,9 @@ export function CompressTool() {
         target += res.size;
         done += 1;
       } else {
-        const est = normalizeMonotonicEstimates(item.baseEstimates, item.originalSize, grayscale);
+        const rawEst =
+          item.kind === 'pdf' && pdfMode === 'lossless' ? item.losslessEstimates : item.baseEstimates;
+        const est = normalizeMonotonicEstimates(rawEst, item.originalSize, grayscale);
         const planned = useTargetSize
           ? Math.min(item.originalSize, Math.max(20, targetKb) * 1024)
           : est[item.level];
@@ -394,7 +413,7 @@ export function CompressTool() {
       saved: Math.max(0, orig - target),
       pct: calcSavings(orig, target),
     };
-  }, [grayscale, items, resultKeyFor, targetKb, useTargetSize]);
+  }, [grayscale, items, pdfMode, resultKeyFor, targetKb, useTargetSize]);
 
   const compareItem = compareItemId ? items.find((i) => i.id === compareItemId) : null;
   const compareResult = compareItem ? compareItem.results[resultKeyFor(compareItem.level)] : null;
@@ -465,7 +484,9 @@ export function CompressTool() {
               {items.map((item) => {
                 const key = resultKeyFor(item.level);
                 const res = item.results[key];
-                const est = normalizeMonotonicEstimates(item.baseEstimates, item.originalSize, grayscale);
+                const rawEst =
+          item.kind === 'pdf' && pdfMode === 'lossless' ? item.losslessEstimates : item.baseEstimates;
+        const est = normalizeMonotonicEstimates(rawEst, item.originalSize, grayscale);
                 const targetEst = res
                   ? res.size
                   : useTargetSize
@@ -645,7 +666,7 @@ export function CompressTool() {
                         }`}
                       >
                         {res
-                          ? item.statusText
+                          ? res.statusNote
                           : item.status === 'working'
                             ? 'Processing...'
                             : useTargetSize
@@ -787,7 +808,7 @@ export function CompressTool() {
               </div>
             )}
 
-            {hasPdfInQueue && !useTargetSize && (
+            {hasPdfInQueue && (
               <div className="space-y-2">
                 <span className="block text-xs font-bold uppercase tracking-wider text-[var(--ink-secondary)]">
                   PDF Strategy
@@ -799,13 +820,13 @@ export function CompressTool() {
                   onChange={setPdfMode}
                   options={[
                     { value: 'raster', label: 'Raster (Smallest)' },
-                    { value: 'lossless', label: 'Lossless Cleanup' },
+                    { value: 'lossless', label: 'Keep Text (Lossless)' },
                   ]}
                 />
                 <p className="text-xs text-[var(--ink-secondary)] leading-relaxed">
                   {pdfMode === 'raster'
-                    ? 'Rasterizing pages shrinks heavy scans dramatically; selectable text becomes image pixels.'
-                    : 'Re-packs PDF streams without rasterizing, keeping text selectable.'}
+                    ? 'Renders each page as a compressed image (158 DPI on Low down to 72 DPI on Extreme). Text becomes pixels.'
+                    : 'Keeps text vector and selectable while recompressing embedded images and optimizing streams with QPDF.'}
                 </p>
               </div>
             )}
