@@ -79,7 +79,7 @@ export const TOOL_REGISTRY: ToolMeta[] = [
     pdfGroup: 'organize-optimize',
     photoGroup: 'optimize-convert',
     dualFormat: true,
-    summary: 'Shrink images and PDFs with 4 compression levels, grayscale mode, or a target KB ceiling.',
+    summary: 'Make photos and PDFs smaller in 3 easy levels, black-and-white mode, or a custom max KB size.',
     formatsLabel: 'JPG, PNG, WebP, BMP, PDF',
     quickNav: true,
     keywords: [
@@ -109,7 +109,7 @@ export const TOOL_REGISTRY: ToolMeta[] = [
     category: 'pdf',
     categories: ['pdf'],
     pdfGroup: 'organize-optimize',
-    summary: 'Combine multiple PDF documents losslessly in the exact order you arrange.',
+    summary: 'Join multiple PDF files into a single document in any order you like, without losing quality.',
     formatsLabel: 'PDF',
     quickNav: true,
     keywords: [
@@ -133,7 +133,7 @@ export const TOOL_REGISTRY: ToolMeta[] = [
     category: 'pdf',
     categories: ['pdf'],
     pdfGroup: 'organize-optimize',
-    summary: 'Split by ranges or fixed pages, extract or delete sheets, rotate 90 degrees, and drag to reorder.',
+    summary: 'Separate a PDF into smaller files, pull out specific pages, or drag, rotate, and delete pages.',
     formatsLabel: 'PDF',
     quickNav: true,
     keywords: [
@@ -167,7 +167,7 @@ export const TOOL_REGISTRY: ToolMeta[] = [
     category: 'pdf',
     categories: ['pdf'],
     pdfGroup: 'organize-optimize',
-    summary: 'Reconstruct damaged XREF tables and broken PDF structures locally using QPDF WebAssembly.',
+    summary: 'Fix broken or corrupted PDF files that fail to open and rebuild a clean, readable copy.',
     formatsLabel: 'PDF',
     keywords: [
       'repair',
@@ -193,7 +193,7 @@ export const TOOL_REGISTRY: ToolMeta[] = [
     category: 'pdf',
     categories: ['pdf'],
     pdfGroup: 'organize-optimize',
-    summary: 'Capture pages from camera or local photos, crop, enhance contrast, reorder, and export to PDF.',
+    summary: 'Take photos of receipts or documents with your camera, clean up contrast, and save as one PDF.',
     formatsLabel: 'Camera / Photo -> PDF',
     keywords: [
       'scan',
@@ -222,7 +222,7 @@ export const TOOL_REGISTRY: ToolMeta[] = [
     category: 'pdf',
     categories: ['pdf'],
     pdfGroup: 'edit-convert',
-    summary: 'Draw, type, or upload a signature or stamp PNG and place it visually on any PDF page.',
+    summary: 'Draw, type, or upload your signature or stamp and place it anywhere on a PDF page.',
     formatsLabel: 'PDF + PNG',
     keywords: [
       'signature',
@@ -248,7 +248,7 @@ export const TOOL_REGISTRY: ToolMeta[] = [
     category: 'pdf',
     categories: ['pdf'],
     pdfGroup: 'edit-convert',
-    summary: 'Stamp text watermarks and automatic page numbers on PDFs with a live page preview.',
+    summary: 'Add text watermarks and automatic page numbers to your PDF with a live preview.',
     formatsLabel: 'PDF',
     keywords: [
       'stamp',
@@ -272,7 +272,7 @@ export const TOOL_REGISTRY: ToolMeta[] = [
     category: 'pdf',
     categories: ['pdf'],
     pdfGroup: 'edit-convert',
-    summary: 'Trim margins visually with an interactive crop box and rotate individual or all pages losslessly.',
+    summary: 'Trim extra page borders by dragging a box and rotate single or all PDF pages easily.',
     formatsLabel: 'PDF',
     keywords: [
       'crop',
@@ -298,7 +298,7 @@ export const TOOL_REGISTRY: ToolMeta[] = [
     category: 'pdf',
     categories: ['pdf'],
     pdfGroup: 'edit-convert',
-    summary: 'Fill interactive PDF AcroForm fields with optional flattening, or add text, shapes, arrows, and drawings.',
+    summary: 'Fill out PDF forms directly, or type text, draw, and add boxes and arrows onto any page.',
     formatsLabel: 'PDF',
     keywords: [
       'edit',
@@ -327,7 +327,7 @@ export const TOOL_REGISTRY: ToolMeta[] = [
     category: 'pdf',
     categories: ['pdf'],
     pdfGroup: 'edit-convert',
-    summary: 'Render PDF pages into crisp JPG, PNG, or WebP images up to 216 DPI with ZIP download.',
+    summary: 'Save each page of a PDF as a clear JPG, PNG, or WebP picture, with one-click ZIP download.',
     formatsLabel: 'PDF -> JPG, PNG, WebP',
     keywords: [
       'render',
@@ -353,7 +353,7 @@ export const TOOL_REGISTRY: ToolMeta[] = [
     category: 'pdf',
     categories: ['pdf'],
     pdfGroup: 'edit-convert',
-    summary: 'Extract digital PDF tables into .xlsx or .csv spreadsheets, or convert structured text to Markdown.',
+    summary: 'Turn tables from a PDF into Excel (.xlsx) or CSV spreadsheets, or copy clean text as Markdown.',
     formatsLabel: 'PDF -> XLSX, CSV, MD',
     keywords: [
       'excel',
@@ -379,7 +379,7 @@ export const TOOL_REGISTRY: ToolMeta[] = [
     category: 'pdf',
     categories: ['pdf'],
     pdfGroup: 'edit-convert',
-    summary: 'Render local HTML files or pasted HTML/CSS snippets inside a sandboxed preview and export to PDF.',
+    summary: 'Convert an HTML file or pasted webpage code into a clean, print-ready PDF document.',
     formatsLabel: 'HTML -> PDF',
     keywords: [
       'html',
@@ -405,7 +405,7 @@ export const TOOL_REGISTRY: ToolMeta[] = [
     category: 'pdf',
     categories: ['pdf'],
     pdfGroup: 'security-privacy',
-    summary: 'Encrypt PDFs with AES-256 passwords or unlock password-protected PDFs locally in a Web Worker.',
+    summary: 'Lock a PDF with a strong password (AES-256) or remove a password from a PDF you have access to.',
     formatsLabel: 'PDF (AES-256)',
     keywords: [
       'password',
@@ -433,7 +433,7 @@ export const TOOL_REGISTRY: ToolMeta[] = [
     category: 'pdf',
     categories: ['pdf'],
     pdfGroup: 'security-privacy',
-    summary: 'Draw opaque redaction boxes and permanently rasterize redacted pages so hidden text is destroyed.',
+    summary: 'Black out private details on PDF pages permanently so hidden text cannot be selected or copied.',
     formatsLabel: 'PDF',
     keywords: [
       'redact',
@@ -461,7 +461,7 @@ export const TOOL_REGISTRY: ToolMeta[] = [
     category: 'pdf',
     categories: ['pdf'],
     pdfGroup: 'security-privacy',
-    summary: 'Spot revisions between two PDFs with pixel-level visual overlay diff and line-by-line text diff.',
+    summary: 'Compare two versions of a PDF side by side to quickly spot visual edits and text changes.',
     formatsLabel: 'PDF vs PDF',
     keywords: [
       'compare',
@@ -488,7 +488,7 @@ export const TOOL_REGISTRY: ToolMeta[] = [
     pdfGroup: 'security-privacy',
     photoGroup: 'security-privacy',
     dualFormat: true,
-    summary: 'Inspect and strip EXIF camera/GPS tags from photos and author/XMP properties from PDFs.',
+    summary: 'View and remove hidden info like GPS location, camera details (EXIF), and author names before sharing.',
     formatsLabel: 'JPG, PNG, WebP, PDF',
     keywords: [
       'exif',
@@ -518,7 +518,7 @@ export const TOOL_REGISTRY: ToolMeta[] = [
     category: 'photo',
     categories: ['photo'],
     photoGroup: 'optimize-convert',
-    summary: 'Batch convert photos across JPG, PNG, WebP, 24-bit BMP, and AVIF with resize and quality controls.',
+    summary: 'Convert multiple photos between JPG, PNG, WebP, BMP, and AVIF with quick resize and quality options.',
     formatsLabel: 'JPG, PNG, WebP, BMP, AVIF',
     keywords: [
       'format',
@@ -545,7 +545,7 @@ export const TOOL_REGISTRY: ToolMeta[] = [
     category: 'photo',
     categories: ['photo'],
     photoGroup: 'optimize-convert',
-    summary: 'Turn scans and photos into A4, US Letter, or fit-to-image PDFs with custom margins and order.',
+    summary: 'Combine photos and scans into an A4, Letter, or full-size PDF with custom margins and page order.',
     formatsLabel: 'JPG, PNG, WebP -> PDF',
     keywords: [
       'photo',
@@ -568,7 +568,7 @@ export const TOOL_REGISTRY: ToolMeta[] = [
     category: 'photo',
     categories: ['photo'],
     photoGroup: 'optimize-convert',
-    summary: 'Render local HTML files or pasted HTML/CSS into crisp PNG, JPG, or WebP screenshots.',
+    summary: 'Turn an HTML file or pasted webpage code into a crisp PNG, JPG, or WebP picture.',
     formatsLabel: 'HTML -> PNG, JPG, WebP',
     keywords: [
       'html',
@@ -595,7 +595,7 @@ export const TOOL_REGISTRY: ToolMeta[] = [
     category: 'photo',
     categories: ['photo'],
     photoGroup: 'edit-create',
-    summary: 'Crop with ID photo presets (3x4, 4x6, 1:1, A4), resize exact pixels, rotate freely or 90 degrees, and flip.',
+    summary: 'Crop photos using ready-made ID sizes (3x4, 4x6, 1:1, A4), resize, straighten, rotate, or flip.',
     formatsLabel: 'JPG, PNG, WebP',
     keywords: [
       'pas foto',
@@ -624,7 +624,7 @@ export const TOOL_REGISTRY: ToolMeta[] = [
     category: 'photo',
     categories: ['photo'],
     photoGroup: 'edit-create',
-    summary: 'Adjust brightness, contrast, saturation, color presets, text overlays, rectangles, and arrows with undo/redo.',
+    summary: 'Tune brightness, contrast, and color filters, or add text, boxes, and arrows to your photos.',
     formatsLabel: 'JPG, PNG, WebP',
     keywords: [
       'edit',
@@ -653,7 +653,7 @@ export const TOOL_REGISTRY: ToolMeta[] = [
     category: 'photo',
     categories: ['photo'],
     photoGroup: 'edit-create',
-    summary: 'Add top, bottom, and custom draggable bold captions with crisp black outline and instant export.',
+    summary: 'Add bold top, bottom, or movable captions onto any picture and download your meme right away.',
     formatsLabel: 'JPG, PNG, WebP',
     keywords: [
       'meme',
@@ -678,7 +678,7 @@ export const TOOL_REGISTRY: ToolMeta[] = [
     category: 'photo',
     categories: ['photo'],
     photoGroup: 'security-privacy',
-    summary: 'One-click local face detection plus manual box and brush censorship with blur, pixelate, or solid masks.',
+    summary: 'Auto-blur faces in one click or hide sensitive areas with blur, mosaic, or solid cover boxes and brush.',
     formatsLabel: 'JPG, PNG, WebP',
     keywords: [
       'face',
@@ -707,7 +707,7 @@ export const TOOL_REGISTRY: ToolMeta[] = [
     category: 'photo',
     categories: ['photo'],
     photoGroup: 'security-privacy',
-    summary: 'Redact sensitive ID regions and apply diagonal or tiled verification watermarks before sharing.',
+    summary: 'Cover private info on ID cards and add protective watermarks before sending photos online.',
     formatsLabel: 'JPG, PNG, WebP',
     keywords: [
       'ktp',

@@ -9,24 +9,25 @@ import {
 import { compressPdfLossless } from '../../src/engines/pdf/compressPdf';
 
 describe('compressImage and compressPdf math and policies', () => {
-  it('uses crisp non-aggressive PDF raster presets at Low and monotonic progression through Extreme', () => {
-    const { low, medium, high, extreme } = COMPRESS_LEVELS;
+  it('uses 3 crisp non-aggressive levels (Low Best Quality, Medium Recommended, High Smallest)', () => {
+    const { low, medium, high } = COMPRESS_LEVELS;
+    expect(low.badge).toBe('Best Quality');
+    expect(medium.badge).toBe('Recommended');
+    expect(high.badge).toBe('Smallest');
+
     expect(low.pdfScale).toBeGreaterThanOrEqual(2.0);
     expect(low.pdfQuality).toBeGreaterThanOrEqual(0.85);
     expect(low.pdfScale).toBeGreaterThan(medium.pdfScale);
     expect(medium.pdfScale).toBeGreaterThan(high.pdfScale);
-    expect(high.pdfScale).toBeGreaterThan(extreme.pdfScale);
-    expect(extreme.pdfScale).toBeGreaterThanOrEqual(1.0);
+    expect(high.pdfScale).toBeGreaterThanOrEqual(1.25);
 
     expect(low.pdfImgMaxDim).toBeGreaterThan(medium.pdfImgMaxDim);
     expect(medium.pdfImgMaxDim).toBeGreaterThan(high.pdfImgMaxDim);
-    expect(high.pdfImgMaxDim).toBeGreaterThan(extreme.pdfImgMaxDim);
     expect(low.pdfImgQuality).toBeGreaterThan(medium.pdfImgQuality);
     expect(medium.pdfImgQuality).toBeGreaterThan(high.pdfImgQuality);
-    expect(high.pdfImgQuality).toBeGreaterThan(extreme.pdfImgQuality);
   });
 
-  it('compressPdfLossless responds to High/Extreme cleanup and preserves valid PDF pages', async () => {
+  it('compressPdfLossless responds to High cleanup and preserves valid PDF pages', async () => {
     const doc = await PDFDocument.create();
     doc.addPage([595, 842]);
     // Inject a large uncompressed XMP metadata stream to simulate real editor bloat.
@@ -49,16 +50,15 @@ describe('compressImage and compressPdf math and policies', () => {
     expect(resHigh.pageCount).toBe(1);
   });
 
-  it('enforces monotonic estimates low >= medium >= high >= extreme and clamps to original size', () => {
+  it('enforces monotonic estimates low >= medium >= high and clamps to original size', () => {
     const est = normalizeMonotonicEstimates(
-      { low: 900_000, medium: 950_000, high: 400_000, extreme: 500_000 },
+      { low: 900_000, medium: 950_000, high: 400_000 },
       800_000,
       false,
     );
     expect(est.low).toBeLessThanOrEqual(800_000);
     expect(est.medium).toBeLessThanOrEqual(est.low);
     expect(est.high).toBeLessThanOrEqual(est.medium);
-    expect(est.extreme).toBeLessThanOrEqual(est.high);
   });
 
   it('chooses JPG for opaque PNG/BMP and falls back cleanly when WebP encoding is unavailable or Portal-Safe is enabled', () => {

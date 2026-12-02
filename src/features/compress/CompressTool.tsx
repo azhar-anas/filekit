@@ -145,13 +145,11 @@ export function CompressTool() {
             low: Math.round(file.size * 0.78),
             medium: Math.round(file.size * 0.52),
             high: Math.round(file.size * 0.30),
-            extreme: Math.round(file.size * 0.16),
           },
           losslessEstimates: {
             low: Math.round(file.size * 0.90),
             medium: Math.round(file.size * 0.80),
             high: Math.round(file.size * 0.70),
-            extreme: Math.round(file.size * 0.62),
           },
           results: {},
           status: 'idle',
@@ -610,7 +608,7 @@ export function CompressTool() {
                     </div>
 
                     {!useTargetSize && (
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      <div className="grid grid-cols-3 gap-2">
                         {LEVEL_KEYS.map((lvl) => {
                           const cfg = COMPRESS_LEVELS[lvl];
                           const active = item.level === lvl;
@@ -721,7 +719,7 @@ export function CompressTool() {
                 value={useTargetSize ? 'target' : 'levels'}
                 onChange={(v) => setUseTargetSize(v === 'target')}
                 options={[
-                  { value: 'levels', label: '4 Levels' },
+                  { value: 'levels', label: '3 Levels' },
                   { value: 'target', label: 'Target Max KB' },
                 ]}
               />
@@ -825,8 +823,8 @@ export function CompressTool() {
                 />
                 <p className="text-xs text-[var(--ink-secondary)] leading-relaxed">
                   {pdfMode === 'raster'
-                    ? 'Renders each page as a compressed image (158 DPI on Low down to 72 DPI on Extreme). Text becomes pixels.'
-                    : 'Keeps text vector and selectable while recompressing embedded images and optimizing streams with QPDF.'}
+                    ? 'Turns pages into compressed images for maximum size reduction. Text can no longer be selected.'
+                    : 'Shrinks photos inside your PDF while keeping all text sharp and selectable.'}
                 </p>
               </div>
             )}
@@ -838,7 +836,7 @@ export function CompressTool() {
                     Grayscale Output
                   </span>
                   <span className="text-xs text-[var(--ink-secondary)] block mt-0.5">
-                    Drops color channels for smaller black-and-white document scans.
+                    Converts colors to black and white for smaller scanned documents.
                   </span>
                 </div>
                 <input
@@ -855,7 +853,7 @@ export function CompressTool() {
                     Portal-Safe Formats (JPG/PNG only)
                   </span>
                   <span className="text-xs text-[var(--ink-secondary)] block mt-0.5">
-                    Avoids WebP output for upload portals that only accept JPG or PNG.
+                    Saves images as JPG or PNG for websites and forms that reject WebP files.
                   </span>
                 </div>
                 <input

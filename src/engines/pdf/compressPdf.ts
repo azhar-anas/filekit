@@ -99,7 +99,7 @@ export async function analyzePdfEstimates(file: File): Promise<PdfAnalysisResult
     const losslessEstimates = {} as LevelEstimates;
     for (const lvl of LEVEL_KEYS) {
       const cfg = COMPRESS_LEVELS[lvl];
-      const structFactor = lvl === 'low' ? 0.94 : lvl === 'medium' ? 0.91 : lvl === 'high' ? 0.88 : 0.86;
+      const structFactor = lvl === 'low' ? 0.94 : lvl === 'medium' ? 0.91 : 0.87;
       const imgPart = embeddedImageBytes * cfg.pdfImgEstFactor;
       losslessEstimates[lvl] = Math.round(nonImageBytes * structFactor + imgPart);
     }
@@ -489,8 +489,8 @@ export async function compressPdfLossless(
     signal,
   );
 
-  // On Strong/Extreme levels, prune non-visual XMP metadata, PieceInfo, and preview thumbnails.
-  if (level === 'high' || level === 'extreme') {
+  // On High (Smallest) level, prune non-visual XMP metadata, PieceInfo, and preview thumbnails.
+  if (level === 'high') {
     doc.catalog.delete(PDFName.of('Metadata'));
     doc.catalog.delete(PDFName.of('PieceInfo'));
     for (const page of doc.getPages()) {
@@ -508,7 +508,7 @@ export async function compressPdfLossless(
   // Run QPDF WASM for true Flate level-9 recompression and unreferenced resource pruning.
   try {
     onProgress?.(86, 'Running QPDF Flate-9 stream optimization...');
-    const qpdfSource = recompressedImages > 0 || level === 'high' || level === 'extreme'
+    const qpdfSource = recompressedImages > 0 || level === 'high'
       ? pdfLibBytes
       : new Uint8Array(raw);
     const qpdfRes = await optimizePdfWithQpdf(qpdfSource);

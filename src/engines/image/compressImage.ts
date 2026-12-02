@@ -8,7 +8,7 @@ import {
   supportsWebPEncode,
 } from './canvas';
 
-export type CompressLevel = 'low' | 'medium' | 'high' | 'extreme';
+export type CompressLevel = 'low' | 'medium' | 'high';
 
 export interface CompressLevelConfig {
   key: CompressLevel;
@@ -31,7 +31,7 @@ export const COMPRESS_LEVELS: Record<CompressLevel, CompressLevelConfig> = {
     key: 'low',
     label: 'Low',
     badge: 'Best Quality',
-    description: 'Light optimization that keeps text and photo details sharp.',
+    description: 'Light compression that keeps photos and documents sharp and clear.',
     imgQuality: 0.88,
     imgMaxDim: 4096,
     imgEstFactor: 1.68,
@@ -46,7 +46,7 @@ export const COMPRESS_LEVELS: Record<CompressLevel, CompressLevelConfig> = {
     key: 'medium',
     label: 'Medium',
     badge: 'Recommended',
-    description: 'Balanced clarity and practical size reduction.',
+    description: 'Best balance between smaller file size and clear readability.',
     imgQuality: 0.72,
     imgMaxDim: 2400,
     imgEstFactor: 1.0,
@@ -60,8 +60,8 @@ export const COMPRESS_LEVELS: Record<CompressLevel, CompressLevelConfig> = {
   high: {
     key: 'high',
     label: 'High',
-    badge: 'Strong',
-    description: 'Compact resolution and stronger compression for forms and email.',
+    badge: 'Smallest',
+    description: 'Smallest file size for email and strict upload limits while staying readable.',
     imgQuality: 0.48,
     imgMaxDim: 1600,
     imgEstFactor: 0.58,
@@ -72,24 +72,9 @@ export const COMPRESS_LEVELS: Record<CompressLevel, CompressLevelConfig> = {
     pdfImgQuality: 0.6,
     pdfImgEstFactor: 0.22,
   },
-  extreme: {
-    key: 'extreme',
-    label: 'Extreme',
-    badge: 'Smallest',
-    description: 'Maximum downscaling for strict upload size limits.',
-    imgQuality: 0.28,
-    imgMaxDim: 1080,
-    imgEstFactor: 0.3,
-    pdfScale: 1.0,
-    pdfQuality: 0.4,
-    pdfEstFactor: 0.44,
-    pdfImgMaxDim: 960,
-    pdfImgQuality: 0.42,
-    pdfImgEstFactor: 0.13,
-  },
 };
 
-export const LEVEL_KEYS: CompressLevel[] = ['low', 'medium', 'high', 'extreme'];
+export const LEVEL_KEYS: CompressLevel[] = ['low', 'medium', 'high'];
 
 export type LevelEstimates = Record<CompressLevel, number>;
 
@@ -104,9 +89,8 @@ export function normalizeMonotonicEstimates(
   const low = Math.min(originalSize, clamp(base.low));
   const medium = Math.min(low, clamp(base.medium));
   const high = Math.min(medium, clamp(base.high));
-  const extreme = Math.min(high, clamp(base.extreme));
 
-  return { low, medium, high, extreme };
+  return { low, medium, high };
 }
 
 export function resolveCompressionMime(opts: {
@@ -234,7 +218,6 @@ export async function analyzeImageEstimates(file: File, url: string): Promise<Im
         low: Math.round(file.size * 0.78),
         medium: Math.round(file.size * 0.52),
         high: Math.round(file.size * 0.30),
-        extreme: Math.round(file.size * 0.16),
       },
     };
   }

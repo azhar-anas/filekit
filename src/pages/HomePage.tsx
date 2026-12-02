@@ -191,7 +191,7 @@ export function HomePage() {
             Document and photo tools, directly in your browser
           </h1>
           <p className="text-sm sm:text-base text-[var(--ink-secondary)] mt-2.5 leading-relaxed">
-            Compress, merge, split, protect, redact, compare, convert, and edit private files without uploading a single byte to any server.
+            Compress, merge, split, protect, censor, compare, convert, and edit your files privately without uploading anything.
           </p>
         </div>
 
