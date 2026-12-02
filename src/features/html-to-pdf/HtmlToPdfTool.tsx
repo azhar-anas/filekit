@@ -128,7 +128,7 @@ export function HtmlToPdfTool() {
   };
 
   return (
-    <div className="flex-1 w-full max-w-[1400px] mx-auto flex flex-col lg:flex-row">
+    <div className="flex-1 w-full flex flex-col lg:flex-row">
       <input
         ref={fileInputRef}
         type="file"
@@ -140,7 +140,7 @@ export function HtmlToPdfTool() {
         }}
       />
 
-      <section className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 space-y-5">
+      <section className="flex-1 min-w-0 p-4 sm:p-6 lg:px-8 xl:px-10 2xl:px-12 lg:py-8 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="font-display text-lg font-bold text-[var(--ink-primary)]">{tool.name}</h1>
@@ -202,7 +202,7 @@ export function HtmlToPdfTool() {
         </div>
       </section>
 
-      <aside className="w-full lg:w-[348px] shrink-0 bg-[var(--bg-surface)] border-t lg:border-t-0 lg:border-l border-[var(--border-hairline)] flex flex-col lg:sticky lg:top-16 lg:h-[calc(100dvh-4rem)]">
+      <aside className="w-full lg:w-[360px] xl:w-[388px] shrink-0 bg-[var(--bg-surface)] border-t lg:border-t-0 lg:border-l border-[var(--border-hairline)] flex flex-col lg:sticky lg:top-[72px] lg:h-[calc(100dvh-72px)]">
         <div className="p-5 border-b border-[var(--border-hairline)]">
           <h2 className="font-display text-base font-bold text-[var(--ink-primary)]">PDF Layout</h2>
           <p className="text-xs text-[var(--ink-secondary)] mt-0.5">Paper size, orientation, and margins</p>

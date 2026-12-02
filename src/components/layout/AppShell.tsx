@@ -192,22 +192,22 @@ export function AppShell({ theme, onToggleTheme, children }: AppShellProps) {
         ref={headerRef}
         className="sticky top-0 z-40 bg-[var(--bg-surface)] border-b border-[var(--border-hairline)]"
       >
-        <div className="relative max-w-[1400px] mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 xl:gap-5 min-w-0">
+        <div className="relative w-full px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 h-16 sm:h-[72px] flex items-center justify-between gap-4">
+          <div className="flex items-center gap-4 xl:gap-6 min-w-0">
             <Link
               to="/"
               aria-label="FileKit Home"
-              className="flex items-center gap-2.5 shrink-0 min-h-[44px]"
+              className="flex items-center gap-3 shrink-0 min-h-[44px]"
             >
-              <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-[var(--accent)] text-white flex items-center justify-center">
-                <FileKitMark className="w-5 h-5" />
+              <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[var(--accent)] text-white flex items-center justify-center">
+                <FileKitMark className="w-5 h-5 sm:w-6 sm:h-6" />
               </span>
-              <span className="font-display font-extrabold text-lg tracking-tight text-[var(--ink-primary)]">
+              <span className="font-display font-extrabold text-xl sm:text-[22px] tracking-tight text-[var(--ink-primary)]">
                 File<span className="text-[var(--accent-text)]">Kit</span>
               </span>
             </Link>
 
-            <nav aria-label="Primary tools" className="hidden lg:flex items-center gap-1">
+            <nav aria-label="Primary tools" className="hidden lg:flex items-center gap-1.5 xl:gap-2">
               {quickTools.map((tool) => {
                 const active = activeTool?.id === tool.id;
                 return (
@@ -218,7 +218,7 @@ export function AppShell({ theme, onToggleTheme, children }: AppShellProps) {
                       clearTimers();
                       setOpenStudio(null);
                     }}
-                    className={`min-h-[40px] px-2.5 xl:px-3 py-2 rounded-lg text-sm font-semibold inline-flex items-center whitespace-nowrap transition-colors ${
+                    className={`min-h-[42px] px-3 xl:px-3.5 py-2 rounded-lg text-sm xl:text-[15px] font-semibold inline-flex items-center whitespace-nowrap transition-colors ${
                       active
                         ? 'bg-[var(--accent-soft)] text-[var(--accent-soft-text)]'
                         : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]'
@@ -240,7 +240,7 @@ export function AppShell({ theme, onToggleTheme, children }: AppShellProps) {
                   setOpenStudio('pdf');
                 }}
                 onClick={(e) => e.preventDefault()}
-                className={`min-h-[40px] px-2.5 xl:px-3 py-2 rounded-lg text-sm font-semibold inline-flex items-center gap-1.5 whitespace-nowrap cursor-default select-none transition-colors ${
+                className={`min-h-[42px] px-3 xl:px-3.5 py-2 rounded-lg text-sm xl:text-[15px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap cursor-default select-none transition-colors ${
                   openStudio === 'pdf' || isPdfStudioActive
                     ? 'bg-[var(--accent-soft)] text-[var(--accent-soft-text)]'
                     : 'text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]'
@@ -265,7 +265,7 @@ export function AppShell({ theme, onToggleTheme, children }: AppShellProps) {
                   setOpenStudio('photo');
                 }}
                 onClick={(e) => e.preventDefault()}
-                className={`min-h-[40px] px-2.5 xl:px-3 py-2 rounded-lg text-sm font-semibold inline-flex items-center gap-1.5 whitespace-nowrap cursor-default select-none transition-colors ${
+                className={`min-h-[42px] px-3 xl:px-3.5 py-2 rounded-lg text-sm xl:text-[15px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap cursor-default select-none transition-colors ${
                   openStudio === 'photo' || isPhotoStudioActive
                     ? 'bg-[var(--photo-soft)] text-[var(--photo-soft-text)]'
                     : 'text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]'
@@ -281,7 +281,7 @@ export function AppShell({ theme, onToggleTheme, children }: AppShellProps) {
             </nav>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0">
             {!isHomePage && (
               <button
                 type="button"
@@ -290,11 +290,11 @@ export function AppShell({ theme, onToggleTheme, children }: AppShellProps) {
                   setPaletteOpen(true);
                 }}
                 aria-label="Open command search"
-                className="hidden lg:inline-flex min-h-[40px] px-3 rounded-lg border border-[var(--border-control)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] text-xs font-semibold items-center gap-2 cursor-pointer transition-colors"
+                className="hidden lg:inline-flex min-h-[44px] px-3.5 rounded-lg border border-[var(--border-control)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] text-xs sm:text-sm font-semibold items-center gap-2 cursor-pointer transition-colors"
               >
                 <SearchIcon className="w-4 h-4 shrink-0" />
                 <span>Search</span>
-                <kbd className="px-1.5 py-0.5 rounded bg-[var(--bg-subtle)] border border-[var(--border-hairline)] text-[10px] font-mono text-[var(--ink-secondary)]">
+                <kbd className="px-1.5 py-0.5 rounded bg-[var(--bg-subtle)] border border-[var(--border-hairline)] text-[11px] font-mono text-[var(--ink-secondary)]">
                   Ctrl+K
                 </kbd>
               </button>
@@ -306,7 +306,7 @@ export function AppShell({ theme, onToggleTheme, children }: AppShellProps) {
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label="Open all tools menu"
-              className="lg:hidden min-h-[40px] px-3 rounded-lg border border-[var(--border-control)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-[var(--ink-primary)] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              className="lg:hidden min-h-[44px] px-3 rounded-lg border border-[var(--border-control)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-[var(--ink-primary)] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <MenuIcon className="w-4 h-4" />
               <span>Tools</span>
@@ -317,12 +317,12 @@ export function AppShell({ theme, onToggleTheme, children }: AppShellProps) {
             <div
               onMouseEnter={clearTimers}
               onMouseLeave={scheduleClose}
-              className="hidden lg:block absolute left-1/2 -translate-x-1/2 top-full pt-1.5 w-[min(900px,calc(100vw-2rem))] z-50"
+              className="hidden lg:block absolute left-1/2 -translate-x-1/2 top-full pt-1.5 w-[min(980px,calc(100vw-3rem))] z-50"
             >
               <div
                 role="region"
                 aria-label={openStudio === 'pdf' ? 'PDF Studio tools' : 'Photo Studio tools'}
-                className="grid grid-cols-3 gap-5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-xl p-5"
+                className="grid grid-cols-3 gap-6 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-xl p-6"
               >
                 {openStudio === 'pdf'
                   ? PDF_STUDIO_COLUMNS.map((col) => (
@@ -511,11 +511,11 @@ export function AppShell({ theme, onToggleTheme, children }: AppShellProps) {
       <main className="flex-1 flex flex-col w-full">{children}</main>
 
       <footer className="mt-auto border-t border-[var(--border-hairline)] bg-[var(--bg-surface)]">
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-3.5 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-[var(--ink-secondary)]">
-          <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-2 gap-y-1">
+        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 py-4 flex flex-col md:flex-row items-center justify-between gap-3 text-xs sm:text-[13px] text-[var(--ink-secondary)]">
+          <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-2.5 gap-y-1">
             <Link
               to="/"
-              className="font-display font-bold text-[var(--ink-primary)] hover:opacity-90 transition-opacity"
+              className="font-display font-bold text-sm text-[var(--ink-primary)] hover:opacity-90 transition-opacity"
             >
               File<span className="text-[var(--accent-text)]">Kit</span>
             </Link>
@@ -529,14 +529,14 @@ export function AppShell({ theme, onToggleTheme, children }: AppShellProps) {
             <span className="inline-flex items-center gap-1.5">
               <span
                 aria-hidden="true"
-                className="w-1.5 h-1.5 rounded-full bg-[var(--success)] shrink-0"
+                className="w-2 h-2 rounded-full bg-[var(--success)] shrink-0"
               />
               Files processed locally
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <nav aria-label="Legal and support" className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-3.5">
+            <nav aria-label="Legal and support" className="flex items-center gap-5">
               <Link
                 to="/privacy"
                 className={`transition-colors hover:text-[var(--ink-primary)] ${
@@ -563,7 +563,7 @@ export function AppShell({ theme, onToggleTheme, children }: AppShellProps) {
               </a>
             </nav>
 
-            <span aria-hidden="true" className="h-3.5 w-px bg-[var(--border-hairline)]" />
+            <span aria-hidden="true" className="h-4 w-px bg-[var(--border-hairline)]" />
 
             <div className="flex items-center gap-1">
               <a
@@ -572,9 +572,9 @@ export function AppShell({ theme, onToggleTheme, children }: AppShellProps) {
                 rel="noopener noreferrer"
                 aria-label="GitHub"
                 title="GitHub"
-                className="w-7 h-7 rounded-md inline-flex items-center justify-center text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] transition-colors"
+                className="w-8 h-8 rounded-md inline-flex items-center justify-center text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] transition-colors"
               >
-                <GitHubIcon className="w-4 h-4" />
+                <GitHubIcon className="w-[18px] h-[18px]" />
               </a>
               <a
                 href="https://www.linkedin.com/in/azhar-anas"
@@ -582,9 +582,9 @@ export function AppShell({ theme, onToggleTheme, children }: AppShellProps) {
                 rel="noopener noreferrer"
                 aria-label="LinkedIn"
                 title="LinkedIn"
-                className="w-7 h-7 rounded-md inline-flex items-center justify-center text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] transition-colors"
+                className="w-8 h-8 rounded-md inline-flex items-center justify-center text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] transition-colors"
               >
-                <LinkedInIcon className="w-4 h-4" />
+                <LinkedInIcon className="w-[18px] h-[18px]" />
               </a>
               <a
                 href="https://www.instagram.com/azharns_"
@@ -592,9 +592,9 @@ export function AppShell({ theme, onToggleTheme, children }: AppShellProps) {
                 rel="noopener noreferrer"
                 aria-label="Instagram"
                 title="Instagram"
-                className="w-7 h-7 rounded-md inline-flex items-center justify-center text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] transition-colors"
+                className="w-8 h-8 rounded-md inline-flex items-center justify-center text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] transition-colors"
               >
-                <InstagramIcon className="w-4 h-4" />
+                <InstagramIcon className="w-[18px] h-[18px]" />
               </a>
             </div>
           </div>

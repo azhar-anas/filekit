@@ -161,7 +161,7 @@ export function ComparePdfTool() {
   const removedLines = textDiffParts.filter((p) => p.removed).reduce((s, p) => s + (p.count ?? 0), 0);
 
   return (
-    <div className="flex-1 w-full max-w-[1400px] mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+    <div className="flex-1 w-full px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 py-6 lg:py-8 space-y-6">
       <input
         ref={inputARef}
         type="file"
